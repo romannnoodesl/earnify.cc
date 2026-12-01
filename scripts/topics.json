@@ -341,7 +341,7 @@
       "slug": "revenue-stacking-mining-affiliate-hybrid",
       "category": "Revenue Strategy",
       "description": "How publishers layer invisible mining under visible affiliate content — yield-stacking math and cannibalization checks.",
-      "used": false
+      "used": true
     },
     {
       "title": "WebAssembly Performance Budgets: Keeping Mining Under Your Core Web Vitals Ceiling",
@@ -421,5 +421,5 @@
       "used": false
     }
   ],
-  "nextTopicIndex": 48
+  "nextTopicIndex": 49
 }
