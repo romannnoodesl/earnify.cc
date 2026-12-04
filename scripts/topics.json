@@ -348,7 +348,7 @@
       "slug": "wasm-performance-budget-core-web-vitals",
       "category": "Technical",
       "description": "Setting CPU and INP budgets for background WASM work — worker counts, idle-callback scheduling, and field-data validation.",
-      "used": false
+      "used": true
     },
     {
       "title": "Forum and Community Monetization: Turning Thread Views Into Compute Yield",
@@ -421,5 +421,5 @@
       "used": false
     }
   ],
-  "nextTopicIndex": 49
+  "nextTopicIndex": 50
 }

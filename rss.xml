@@ -7,7 +7,7 @@
     <link>https://earnify.cc/blog/</link>
     <description>Insights, guides, and technical deep-dives on website monetization, browser-based mining, privacy compliance, and ad-free revenue strategies for publishers.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 01 Dec 2026 14:06:31 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 12:49:06 GMT</lastBuildDate>
     <atom:link href="https://earnify.cc/rss.xml" rel="self" type="application/rss+xml"/>
     <image>
       <url>https://earnify.cc/favicon-96x96.png</url>
@@ -15,7 +15,14 @@
       <link>https://earnify.cc/blog/</link>
     </image>
     
-                                                                                                                                                                    <item>
+                                                                                                                                                                        <item>
+      <title>WASM Performance Budgets: Core Web Vitals &amp; Mining</title>
+      <link>https://earnify.cc/blog/wasm-performance-budget-core-web-vitals.html</link>
+      <guid isPermaLink="true">https://earnify.cc/blog/wasm-performance-budget-core-web-vitals.html</guid>
+      <pubDate>Fri, 04 Dec 2026 12:49:06 GMT</pubDate>
+      <description><![CDATA[Learn how to set WebAssembly mining performance budgets to keep Core Web Vitals (LCP, INP, CLS) safe while monetizing with Earnify. Includes real data and tips.]]></description>
+    </item>
+<item>
       <title>Revenue Stacking: Mining + Affiliates Without UX Clutter</title>
       <link>https://earnify.cc/blog/revenue-stacking-mining-affiliate-hybrid.html</link>
       <guid isPermaLink="true">https://earnify.cc/blog/revenue-stacking-mining-affiliate-hybrid.html</guid>
