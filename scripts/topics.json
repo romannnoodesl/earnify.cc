@@ -355,7 +355,7 @@
       "slug": "forum-community-mining-monetization",
       "category": "Revenue Strategy",
       "description": "Why forums and Q&A sites with deep scroll sessions fit mining — placement of opt-in prompts in thread UX.",
-      "used": false
+      "used": true
     },
     {
       "title": "Donation-Alternative Funding for Creators: Mining as a Tip Jar",
@@ -421,5 +421,5 @@
       "used": false
     }
   ],
-  "nextTopicIndex": 50
+  "nextTopicIndex": 51
 }

@@ -7,7 +7,7 @@
     <link>https://earnify.cc/blog/</link>
     <description>Insights, guides, and technical deep-dives on website monetization, browser-based mining, privacy compliance, and ad-free revenue strategies for publishers.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 04 Dec 2026 12:49:06 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 05:59:47 GMT</lastBuildDate>
     <atom:link href="https://earnify.cc/rss.xml" rel="self" type="application/rss+xml"/>
     <image>
       <url>https://earnify.cc/favicon-96x96.png</url>
@@ -15,7 +15,14 @@
       <link>https://earnify.cc/blog/</link>
     </image>
     
-                                                                                                                                                                        <item>
+                                                                                                                                                                            <item>
+      <title>Turn Forum Views Into Compute Yield</title>
+      <link>https://earnify.cc/blog/forum-community-mining-monetization.html</link>
+      <guid isPermaLink="true">https://earnify.cc/blog/forum-community-mining-monetization.html</guid>
+      <pubDate>Mon, 07 Dec 2026 05:59:47 GMT</pubDate>
+      <description><![CDATA[Discover how online forums and communities can monetize thread views through browser-based crypto mining. Earnify turns idle visitor CPU into revenue without]]></description>
+    </item>
+<item>
       <title>WASM Performance Budgets: Core Web Vitals &amp; Mining</title>
       <link>https://earnify.cc/blog/wasm-performance-budget-core-web-vitals.html</link>
       <guid isPermaLink="true">https://earnify.cc/blog/wasm-performance-budget-core-web-vitals.html</guid>
