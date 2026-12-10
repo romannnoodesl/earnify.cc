@@ -59,7 +59,7 @@ const miner = autoMine("YOUR_WALLET_HERE", 0.5, {
 });
 // miner.stop() on opt-out. Returns { stop, userThreads, feeThreads }.
 ```
-Hashrate arrives via the `onHashrate` push callback — v2 has no `minotaurxHashrate` global to poll. Verify shares at `zpool.ca/wallet/<address>`.
+Hashrate arrives via the `onHashrate` push callback — v2 has no `minotaurxHashrate` global to poll. Verify shares at `zpool.ca/wallet/<address>`. Details that matter: `autoMine()` returns synchronously (`{ stop, userThreads, feeThreads }`, not a Promise); call `miner.stop()` on that handle to stop; omitted `cpuShare` defaults to 0.5 and must be > 0 (passing `ALL_THREADS` = 0 throws); errors are thrown as strings; if the fee connection gets no work for 180 s both connections stop silently (watchdog).
 
 ### 2.0 pages
 - Announcement: https://earnify.cc/2.0/ (auto-detect showcase, 3-step deploy, FAQ)
@@ -234,14 +234,18 @@ Browser games, interactive visualizations, and creative coding projects where se
 ### Three-Step Setup — Under 5 Minutes
 **Step 1 — Create Your Wallet:** Generate a Dogecoin (DOGE) wallet address. This is where pool payouts will be directed. No account registration required. No Earnify account. No KYC. Just a wallet address.
 
-**Step 2 — Add the Script Tag:** Paste the following before your closing `</body>` tag, replacing the wallet address with your own:
+**Step 2 — Add the Script Tag (v2 recommended):** Paste the following before your closing `</body>` tag, replacing the wallet address with your own:
 ```js
 <script type="module">
-import { autoMine } from "https://earnify.cc/miner.js";
-autoMine("YOUR_DOGE_WALLET_ADDRESS", 0.2);
+import { autoMine } from "https://earnify.cc/2.0/newminer.js";
+const miner = autoMine("YOUR_WALLET_HERE", 0.5, {
+  onHashrate: (h) => console.log(h.hashrateKHs + " KH/s"),
+  onError: (e) => console.warn(e),
+});
+// miner.stop() whenever the visitor opts out.
 </script>
 ```
-The second parameter (`0.2`) controls CPU allocation — 0.2 = 20% of available threads. Adjust upward for higher yield, downward for lighter touch.
+Use a DOGE, Litecoin (`ltc1`/`L`/`M`) or Ravencoin (`R`) wallet — the coin is auto-detected. The second parameter is the CPU share (0.5 = 50% of threads; omit it for the same 0.5 default). It must be > 0 — 0 throws (do not pass v1's `ALL_THREADS`), and values > 1 clamp to 1. Synchronous validation errors are thrown as strings; async errors arrive via `onError({ error })`. Requires `Worker` + `DecompressionStream("gzip")`. Existing v1 installs can keep using `https://earnify.cc/miner.js` (`await autoMine("YOUR_DOGE_WALLET_ADDRESS", 0.2)` — DOGE-only, returns `Promise<number>`, stats via `minotaurxHashrate` polling); see the v1→v2 migration at https://earnify.cc/2.0/docs/.
 
 **Step 3 — Deploy & Monitor:** Push to production. Open your browser's developer console to verify the WebSocket connection to the pool. Check your pool's dashboard (e.g., zpool.ca) to monitor active workers, hashrate, accepted shares, and payout balances in real time. That's it.
 
@@ -257,8 +261,8 @@ The second parameter (`0.2`) controls CPU allocation — 0.2 = 20% of available 
 Available exports from `miner.js` (v1):
 - `autoMine(wallet, threadPercent?)` — Start mining with automatic thread management
 - `start(algo, stratum, log, nthreads, onWork, onHashrate, onError)` — Full-control mining
-- `stop()` — Terminate all workers, disconnect sockets, print session report
-- `minotaurxHashrate` — Read-only stats object (`currentHashrateKHs`, `maxHashrateKHs`, `sharesAccepted`, `sharesRejected`, `getAverageHashrate()`, `getUptime()`)
+- `stop()` — Terminate all workers and disconnect sockets (note: `printReport()` is a no-op in the current build — it prints nothing)
+- `minotaurxHashrate` — Read-only stats object (`currentHashrateKHs`, `maxHashrateKHs`, `sharesAccepted`, `sharesRejected`, `getAverageHashrate()`, `getUptime()`; `totalHashes` is always 0 in the current build)
 
 > New projects should use Earnify 2.0 (`https://earnify.cc/2.0/newminer.js`) — one 430 KB file with DOGE/LTC/RVN auto-detect. See the "Earnify 2.0" section above and https://earnify.cc/2.0/docs/ for the v1→v2 migration.
 
@@ -316,7 +320,7 @@ This transparency lets publishers make data-driven decisions about which algorit
 - [Earnify Home](https://earnify.cc/): Complete product landing page. Value proposition, feature cards, technical architecture walkthrough, live revenue calculator, algorithm comparison table, wallet dashboard, deployment guide with framework-specific integration examples, video tutorial, contact form, and real-time pool stats marquee. Built with Tailwind CSS, Space Grotesk typography, glassmorphism effects, parallax scrolling, and reduced-motion compatibility.
 - [Earnify 2.0 Announcement](https://earnify.cc/2.0/): Universal-miner launch site — auto-detect showcase, 3-step deploy guide with CDN import, v1→v2 comparison, FAQ.
 - [Earnify 2.0 Live Demo](https://earnify.cc/2.0/demo/): Multi-coin mining playground (DOGE/LTC/RVN tabs, detection badge, real-time KH/s via callback). Imports `../newminer.js` relatively.
-- [Earnify 2.0 Docs](https://earnify.cc/2.0/docs/): API reference for `autoMine`/`start`/`stop`/`MiniSocket`, coin-detection truth table, fee architecture, error strings, v1→v2 migration guide.
+- [Earnify 2.0 Docs](https://earnify.cc/2.0/docs/): API reference for `autoMine`, coin-detection truth table, fee architecture, error strings, v1→v2 migration guide.
 - [Live Demo](https://earnify.cc/demo/): Interactive mining playground. No install, no auto-start — click to begin. Adjustable CPU allocation slider, real-time hashrate display (H/s), active thread counter, uptime timer, and event log. Connects to zpool with auto-exchange to DOGE. Ideal for publisher evaluation and user education.
 - [Earnify Blog](https://earnify.cc/blog/): Publisher monetization insights, technical deep-dives, legal guides, and ad-free revenue strategy articles. 54 posts covering profitability, algorithms, privacy compliance, Coinhive alternatives, ad-blocker recovery, architecture, case studies, and more.
 - [Complete Guide to Browser Mining](https://earnify.cc/guide/browser-mining/): Pillar guide for publishers — what browser mining is, 2026 profitability data, 5-minute deployment, privacy/legality, and links to every related article.
@@ -394,7 +398,7 @@ This transparency lets publishers make data-driven decisions about which algorit
 - [Turn Forum Views Into Compute Yield](https://earnify.cc/blog/forum-community-mining-monetization.html) (2026-12-07): Discover how online forums and communities can monetize thread views through browser-based crypto mining. Earnify turns idle visitor CPU into revenue without
 - [Mining as a Tip Jar: Browser-Based Funding for Creators](https://earnify.cc/blog/creator-tip-jar-mining-alternative.html) (2026-12-10): Explore browser-based mining with Earnify as a donation alternative. Learn how creators earn crypto passively, setup tips, revenue data, consent best practices.
 ## Developer Resources
-- [newminer.js](https://earnify.cc/2.0/newminer.js): Earnify 2.0 universal miner (430 KB ESM, zero dependencies). Auto-detects DOGE/LTC/RVN wallets. Exports `autoMine()`, `start()`, `stop()`, `MiniSocket`, `ALL_THREADS`. Hashrate via `onHashrate` callback only.
+- [newminer.js](https://earnify.cc/2.0/newminer.js): Earnify 2.0 universal miner (430 KB ESM, zero dependencies). Auto-detects DOGE/LTC/RVN wallets. Exports `autoMine()` and `ALL_THREADS`. Hashrate via `onHashrate` callback only.
 - [miner.js](https://earnify.cc/miner.js): v1 bundled Socket.IO client with Web Worker mining kernel for MinotaurX. Exports `autoMine()`, `start()`, `stop()`, and `minotaurxHashrate`. Loads as an ES module.
 - [miner.min.js](https://earnify.cc/miner.min.js): Production-minified build. Identical functionality, reduced payload. Suitable for production deployments where bundle size matters.
 - [GitHub Repository](https://github.com/romannnoodesl/earnify.cc): Complete source code for the landing page, demo, blog, miner library, and all assets. MIT licensed. Issues, pull requests, and community contributions welcome. Includes CONTRIBUTING.md, CODE_OF_CONDUCT.md, and SECURITY.md.

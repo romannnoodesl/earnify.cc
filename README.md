@@ -15,26 +15,48 @@ Stay updated with releases, mining updates, feature announcements, and community
 -  **Telegram Channel:** https://t.me/+GtzrnpVaCRcwMWM5
 ---
 
-## Earnify 2.0 — One 430 KB Miner for Every Wallet
+## Earnify 2.0 — One ~430 KiB Miner for Every Wallet (recommended)
 
-**New:** `2.0/newminer.js` is a single 430 KB universal browser miner (**56% smaller** than `miner.js` at 983 KB) that replaces both `automine.js` (DOGE-only) and `automineLTC.js` (LTC-only). Paste any DOGE, Litecoin (`ltc1`/`L`/`M`) or Ravencoin (`R`) wallet — the coin is auto-detected and the pool password (`c=DOGE` / `c=LTC` / `c=RVN`) is set for you. Same WASM core, same pool (`minotaurx.na.mine.zpool.ca:7019`), same fee model (your threads + exactly 1 fee thread).
+**Use v2 (`2.0/newminer.js`) for new deployments.** It is a single ~430 KiB universal browser miner (439,657 bytes — **56% smaller** than v1 `miner.js` at ~983 KiB / 1,006,320 bytes) that replaces both `automine.js` (DOGE-only) and `automineLTC.js` (LTC-only). Paste any DOGE, Litecoin (`ltc1`/`L`/`M`) or Ravencoin (`R`) wallet — the coin is auto-detected and the pool password (`c=DOGE` / `c=LTC` / `c=RVN`) is set for you. Same WASM core, same pool (`minotaurx.na.mine.zpool.ca:7019`), same fee model (your threads + exactly 1 fee thread).
 
-```javascript
+|  | **v2 — `2.0/newminer.js` (recommended)** | **v1 — `/miner.js`** |
+|---|---|---|
+| Use when | New sites; DOGE, LTC or RVN payouts | Existing installs that poll `minotaurxHashrate`, or need the full-control 7-arg `start()` |
+| Coins | Auto-detected from wallet prefix | `autoMine()` is DOGE-only (`c=DOGE` fixed) |
+| Hashrate | Push only: `onHashrate({ hashrateKHs })` callback | Poll `minotaurxHashrate`, or `onHashrate` via `start()` |
+| `autoMine()` returns | Object synchronously: `{ stop(), userThreads, feeThreads }` | `Promise<number>` (resolved user thread count) |
+| Stop | `miner.stop()` on the returned handle | Module `stop()` |
+
+Complete copy-paste snippet — paste before `</body>`, replace the wallet:
+
+```html
+<script type="module">
 import { autoMine } from "https://earnify.cc/2.0/newminer.js";
 
 const miner = autoMine("YOUR_WALLET_HERE", 0.5, {
   onHashrate: (h) => console.log(h.hashrateKHs + " KH/s"),
-  onError: (e) => console.warn(e),
+  onError: (e) => console.warn(e), // { error } — share rejections, socket/worker errors
 });
-// miner.stop() on opt-out. Returns { stop, userThreads, feeThreads }.
+// Opt-out: miner.stop() terminates workers, sockets and the watchdog.
+</script>
 ```
+
+v2 implementation notes (all verified against `2.0/newminer.js`):
+
+- **Signature:** `autoMine(wallet, cpuShare?, opts?)`. `cpuShare` omitted/`null` defaults to `0.5`; it must be `> 0` (`0` or negative **throws** — do not pass `ALL_THREADS`, which is `0`); values `> 1` are clamped to `1`.
+- **Errors are thrown as strings**, not `Error` objects, so `catch (e) { … }` gets the message directly — `e.message` will be `undefined`. Async failures arrive via `onError({ error })`.
+- **Browser requirements:** `Worker` plus `DecompressionStream("gzip")`. Without them, startup fails (`Web Worker not supported`, or a `worker bootstrap failed: …` error via `onError`).
+- **Detection is prefix-only** (`ltc1`/`L`/`M` → `c=LTC`, `R…` → `c=RVN`, anything else → `c=DOGE`). There is no checksum validation — double-check the address format yourself before deploying, and use `opts.password` to override.
+- **Watchdog:** if the fee connection receives no work for 180 seconds (checked every 30s), both connections stop. A silent stop ~3 minutes in usually means the fee socket/pool path is failing, not your code.
+- **No `minotaurxHashrate` in v2** — hashrate is push-only via `onHashrate`. For `autoMine()`, always stop via `miner.stop()` on the returned handle.
+- `userThreads` is computed as `clamp(floor(cores × cpuShare), 1, cores−1)`, plus exactly 1 fee thread. This differs from v1's rounding (see Thread Allocation below).
 
 - **Announcement:** https://earnify.cc/2.0/ (auto-detect showcase, 3-step deploy, FAQ)
 - **Live multi-coin demo:** https://earnify.cc/2.0/demo/
 - **API reference + v1 → v2 migration:** https://earnify.cc/2.0/docs/
 - **Launch post:** https://earnify.cc/blog/earnify-2-0-universal-miner.html
 
-> Note: v2 reports hashrate via the `onHashrate` push callback only — there is no `minotaurxHashrate` global to poll. The rest of this README documents the v1 (`miner.js`) API, which keeps working unchanged.
+> The rest of this README documents the v1 (`miner.js`) API, which keeps working unchanged for existing installs. Its signatures differ from v2 `autoMine()` — see the migration checklist in the [Earnify 2.0 docs](https://earnify.cc/2.0/docs/).
 
 ---
 
@@ -81,7 +103,7 @@ The miner uses the **MinotaurX** algorithm, optimized for CPU mining in the brow
 - **Real-Time Hashrate Tracking** — Built-in stats: current, average, peak, uptime, shares
 - **Socket.IO Transport** — Reliable WebSocket relay to any stratum pool
 - **Dev Fee Transparency** — 1 thread always allocated to dev (on top of user allocation)
-- **Graceful Stop & Report** — Full session report printed on `stop()`
+- **Graceful Stop** — `stop()` terminates workers and disconnects sockets; stats remain readable via `minotaurxHashrate`
 
 ---
 
@@ -142,14 +164,17 @@ Workers → "hashrate" data → onHashrate callback → UI update
 
 ## Quick Start
 
-### Easiest Way — `autoMine()`
+### Easiest Way — `autoMine()` (v1, DOGE only)
 
-```javascript
+> New sites should use the v2 snippet at the top of this README. The v1 snippet below is kept for existing installs. Note v1 `autoMine()` takes no options object — hashrate/errors are logged to the console by default — and it returns a `Promise<number>`, so `await` it if you need the thread count:
+
+```html
+<script type="module">
 import { autoMine } from "https://earnify.cc/miner.js";
 
 // Start mining with 50% of the visitor's CPU
- autoMine("DMvqMZNoQfo11eCMpHvNFmjwV8niU5tK2G", 0.5);
-
+const threads = await autoMine("YOUR_DOGE_WALLET_ADDRESS", 0.5);
+</script>
 ```
 
 ### Stop Mining
@@ -157,7 +182,7 @@ import { autoMine } from "https://earnify.cc/miner.js";
 ```javascript
 import { stop } from "https://earnify.cc/miner.js";
 
-stop(); // Prints full session report to console
+stop(); // Stops workers + sockets (stats stay readable on minotaurxHashrate; printReport() is a no-op in this build)
 ```
 
 ---
@@ -246,7 +271,9 @@ const threads = await start(
 
 ### `stop()`
 
-Stops all mining immediately. Terminates all Web Workers, disconnects both sockets (dev + user), and prints a final hashrate report.
+Stops all mining immediately. Terminates all Web Workers and disconnects both sockets (dev + user).
+
+> Note: in the current `miner.js` build `stop()` does **not** print a report — the internal `printReport()` it calls is a no-op. Read any final stats from `minotaurxHashrate` (values are not reset by `stop()`), e.g. `minotaurxHashrate.currentHashrateKHs`, `getAverageHashrate()`, `getUptime()`, `sharesAccepted` / `sharesRejected`.
 
 **Parameters:** None
 
@@ -255,15 +282,9 @@ Stops all mining immediately. Terminates all Web Workers, disconnects both socke
 **Example:**
 
 ```javascript
-import { stop } from "https://earnify.cc/miner.js";
+import { stop, minotaurxHashrate } from "https://earnify.cc/miner.js";
 stop();
-// Console output:
-// Hashrate Report
-//    Current:  12.50 KH/s
-//    Average:  11.87 KH/s
-//    Peak:     14.20 KH/s
-//    Uptime:   0h 5m 32s
-//    Shares:   47 accepted / 2 rejected
+console.log(minotaurxHashrate.currentHashrateKHs, minotaurxHashrate.getUptime());
 ```
 
 ---
@@ -274,7 +295,7 @@ Exported alias for the internal `hashrateTracker`. Use this to read mining stati
 
 | Property | Type | Description |
 |---|---|---|
-| `totalHashes` | `number` | Cumulative total hashes computed |
+| `totalHashes` | `number` | Always `0` in the current build — it is initialized and reset but never incremented. Do not rely on it. |
 | `currentHashrateKHs` | `number` | Most recent hashrate in KH/s |
 | `maxHashrateKHs` | `number` | Peak hashrate recorded in KH/s |
 | `recentHashrates` | `number[]` | Last 60 hashrate samples (rolling window) |
@@ -285,7 +306,7 @@ Exported alias for the internal `hashrateTracker`. Use this to read mining stati
 |---|---|---|
 | `getAverageHashrate()` | `string \| number` | Average hashrate over last 60 samples (`0` when empty, otherwise KH/s string with 2 decimal places) |
 | `getUptime()` | `string` | Human-readable uptime string (`"Xh Ym Zs"`) |
-| `printReport()` | `void` | Prints full report to console |
+| `printReport()` | `void` | No-op in the current build (prints nothing) |
 | `reset()` | `void` | Resets all statistics to zero |
 
 **Example:**
@@ -360,8 +381,10 @@ The miner uses a **dual-pool, split-thread** model. Understanding how threads ar
 | `0.25` | 25% | 2 user threads | 1 user thread |
 | `0.5` | 50% | 4 user threads | 2 user threads |
 | `0.75` | 75% | 6 user threads | 3 user threads |
-| `1` or `0` (`ALL_THREADS`) | 100% / all | 8 user threads | 4 user threads |
-| `4` (integer > 1) | Exact count (capped) | 4 user threads | 4 user threads |
+| `1` or `0` (`ALL_THREADS`) | 100% / all | 7 user threads (+1 dev) | 3 user threads (+1 dev) |
+| `4` (integer > 1) | Exact count (capped) | 4 user threads | 3 user threads (capped to cores−1) |
+
+> **Return value vs. actual workers:** `autoMine()` / `start()` resolve to the *resolved* count from `resolveThreadCount()` (e.g. `8` for `ALL_THREADS` on an 8-core CPU), **before** the cap that reserves room for the dev thread. Actual user workers are capped to `cores−1` (7 in that example), then +1 dev thread runs on top. If you display the thread count to visitors, use the capped number, not the resolved return value.
 
 ### Resolution Logic
 
@@ -433,7 +456,7 @@ The miner operates on a **transparent, fixed dev fee model**:
 
 ## Hashrate Tracking
 
-The built-in `hashrateTracker` provides real-time mining statistics for the **user pool only** (dev pool stats are not tracked). Reports print on `stop()` only.
+The built-in `hashrateTracker` provides real-time mining statistics for the **user pool only** (dev pool stats are not tracked). Note: `stop()` does not print a report in the current build (`printReport()` is a no-op) — read the properties directly whenever you need them.
 
 ### Programmatic Access
 
@@ -451,7 +474,7 @@ console.log(minotaurxHashrate.recentHashrates);      // [11.5, 12.0, 12.5, ...]
 console.log(minotaurxHashrate.getAverageHashrate()); // "11.87"
 console.log(minotaurxHashrate.getUptime());          // "0h 5m 32s"
 
-// Manually print report
+// printReport() exists but is a no-op in the current build — read the properties above instead
 minotaurxHashrate.printReport();
 
 // Reset all stats
@@ -1095,9 +1118,10 @@ The current architecture uses one user pool + one dev pool. To mine multiple coi
 ```
 ├── README.md
 ├── index.html
-├── miner.js
+├── miner.js              ← v1 miner (existing installs)
 ├── miner.min.js
-├── 2.0/                  ← Earnify 2.0: newminer.js + announcement + demo + docs
+├── 2.0/newminer.js       ← v2 miner (recommended for new sites)
+├── 2.0/                  ← Earnify 2.0: announcement + demo + docs
 ├── demo/
 ├── guide/
 ├── blog/
@@ -1125,6 +1149,21 @@ MIT License — See [LICENSE](./LICENSE) file for details.
 ---
 
 ## ⚡ Quick Reference Card
+
+**v2 (recommended, `2.0/newminer.js`):**
+
+```javascript
+import { autoMine } from "https://earnify.cc/2.0/newminer.js";
+
+const miner = autoMine("YOUR_WALLET_HERE", 0.5, {
+  onHashrate: (h) => console.log(h.hashrateKHs + " KH/s"),
+  onError: (e) => console.warn(e),
+});
+// miner.userThreads / miner.feeThreads — miner.stop() on opt-out.
+// cpuShare: omitted = 0.5, must be > 0 (0 throws — don't pass ALL_THREADS), > 1 clamps to 1.
+```
+
+**v1 (`/miner.js`, existing installs):**
 
 ```javascript
 // ─── Import ─────────────────────────────────────

@@ -2213,7 +2213,8 @@
             </h3>
             <p class="text-sm md:text-base text-muted-fg leading-tight">
               Copy the code below. Paste before closing &lt;/body&gt;. Replace
-              wallet address with your Dogecoin wallet address. That's it.
+              the wallet with yours — DOGE, Litecoin or Ravencoin, detected
+              automatically. That's it.
             </p>
           </div>
           <div class="bg-bg p-8 md:p-10">
@@ -2267,13 +2268,24 @@
     <span class="text-muted-fg">&lt;!-- Your content here --&gt;</span>
     <span class="text-accent">&lt;script</span> <span class="text-fg">type</span>=<span class="text-muted-fg">"module"</span><span class="text-accent">&gt;</span>
 
-    <span class="text-fg">import</span> { <span class="text-fg">autoMine</span> } <span class="text-fg">from</span> <span class="text-muted-fg">"https://earnify.cc/miner.js"</span>;
-      <span class="text-muted-fg">// Wallet address   % of user CPU (0.1 = 10%, 1 = 100%)</span>
-      <span class="text-fg">autoMine</span>(<span class="text-muted-fg">"DMvqMZNoQfo11eCMpHvNFmjwV8niU5tK2G"</span>, <span class="text-accent">0.2</span>);
+    <span class="text-fg">import</span> { <span class="text-fg">autoMine</span> } <span class="text-fg">from</span> <span class="text-muted-fg">"https://earnify.cc/2.0/newminer.js"</span>;
+      <span class="text-muted-fg">// YOUR wallet — DOGE / Litecoin (ltc1, L, M) / Ravencoin (R), auto-detected.</span>
+      <span class="text-muted-fg">// 0.5 = 50% of CPU (omit = 0.5 default; 0 throws, &gt;1 clamps to 1).</span>
+      <span class="text-fg">const</span> miner = <span class="text-fg">autoMine</span>(<span class="text-muted-fg">"YOUR_WALLET_HERE"</span>, <span class="text-accent">0.5</span>, {
+        onHashrate: (h) =&gt; console.log(h.hashrateKHs + <span class="text-muted-fg">" KH/s"</span>),
+        onError: (e) =&gt; console.warn(e),
+      });
+      <span class="text-muted-fg">// miner.stop() whenever the visitor opts out.</span>
     <span class="text-accent">&lt;/script&gt;</span>
   <span class="text-accent">&lt;/body&gt;</span>
 <span class="text-accent">&lt;/html&gt;</span></code></pre>
         </div>
+        <p class="text-sm md:text-base text-muted-fg leading-tight mt-4">
+          Already on v1 (<code>miner.js</code>)? It still works — DOGE-only
+          <code>autoMine()</code> with pollable <code>minotaurxHashrate</code> stats.
+          New installs should use the v2 snippet above.
+          <a href="/2.0/docs/" class="text-accent underline">v2 API reference + v1 → v2 migration →</a>
+        </p>
 
         <!-- Framework guides -->
         <div

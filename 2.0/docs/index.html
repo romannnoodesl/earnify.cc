@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Earnify 2.0 Docs: newminer.js API + v1 to v2 Migration</title>
-  <meta name="description" content="Earnify 2.0 docs: autoMine, start, stop and MiniSocket reference, coin auto-detection table, and a 3-step v1 to v2 migration checklist for publishers." />
+  <meta name="description" content="Earnify 2.0 docs: autoMine API reference, coin auto-detection table, fee watchdog, error strings, and a v1 to v2 migration checklist for publishers." />
   <link rel="canonical" href="https://earnify.cc/2.0/docs/" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://earnify.cc/2.0/docs/" />
   <meta property="og:title" content="Earnify 2.0 Docs: newminer.js API + v1 to v2 Migration" />
-  <meta property="og:description" content="Earnify 2.0 docs: autoMine, start, stop and MiniSocket reference, coin auto-detection table, and a 3-step v1 to v2 migration checklist for publishers." />
+  <meta property="og:description" content="Earnify 2.0 docs: autoMine API reference, coin auto-detection table, fee watchdog, error strings, and a v1 to v2 migration checklist for publishers." />
   <meta property="og:image" content="https://earnify.cc/og-image.png" />
   <meta property="og:image:alt" content="Docs — Earnify 2.0 newminer.js" />
   <meta property="og:site_name" content="Earnify" />
@@ -75,11 +75,10 @@
 <header>
   <div class="container">
     <h1>newminer.js <span>docs</span></h1>
-    <p>Reference for Earnify 2.0's universal miner (<code>2.0/newminer.js</code>, ~439 KB ESM, zero dependencies). Verified against source: default pool <code>minotaurx.na.mine.zpool.ca:7019</code>, algo <code>cwm_minotaurx</code>, relay <code>wss://websocket-stratum-server.com</code>.</p>
+    <p>Reference for Earnify 2.0's universal miner (<code>2.0/newminer.js</code>, ~430 KiB / 439,657 bytes ESM, zero dependencies) — the recommended miner for new deployments. Verified against source: default pool <code>minotaurx.na.mine.zpool.ca:7019</code>, algo <code>cwm_minotaurx</code>, relay <code>wss://websocket-stratum-server.com</code>.</p>
     <div class="toc">
       <a href="#automine">autoMine</a>
       <a href="#detection">Auto-detect</a>
-      <a href="#lowlevel">start / stop</a>
       <a href="#fee">Fee model</a>
       <a href="#errors">Errors</a>
       <a href="#migrate">v1 → v2</a>
@@ -89,14 +88,20 @@
 
 <section id="automine">
   <div class="container">
-    <h2>1 · <span>autoMine()</span> — the only function most sites need</h2>
-    <pre><span class="k">import</span> { autoMine } <span class="k">from</span> <span class="k">"../newminer.js"</span>;
+    <h2>1 · <span>autoMine()</span> — the only supported integration method</h2>
+    <pre><span class="c">// Inside a &lt;script type="module"&gt; tag. CDN import (recommended) — use this absolute URL on YOUR site.</span>
+<span class="c">// The relative "../newminer.js" below only works on earnify.cc's own /2.0/ pages. Self-hosted instead: "./newminer.js" next to your page.</span>
+<span class="k">import</span> { autoMine } <span class="k">from</span> <span class="k">"https://earnify.cc/2.0/newminer.js"</span>;
 
-<span class="k">const</span> miner = autoMine(wallet, cpuShare?, opts?);
-<span class="c">// wallet:   string, required — DOGE / LTC / RVN address</span>
-<span class="c">// cpuShare: number 0–1, default 0.5 — clamped; &gt;1 clamps to 1; ≤0 throws</span>
-<span class="c">// returns:  { stop(), userThreads, feeThreads } — NOT a bare thread count</span>
-miner.stop(); <span class="c">// terminates workers + sockets + watchdog</span></pre>
+<span class="k">const</span> miner = autoMine(<span class="k">"YOUR_WALLET_HERE"</span>, 0.5, {
+  onHashrate: (h) =&gt; console.log(h.hashrateKHs + <span class="k">" KH/s"</span>),
+  onError: (e) =&gt; console.warn(e),
+});
+<span class="c">// wallet:   string, required — DOGE / LTC / RVN address (prefix-detected; see §2)</span>
+<span class="c">// cpuShare: number, omit = 0.5 default · must be &gt; 0 (0/negative THROWS — do not pass ALL_THREADS)</span>
+<span class="c">//           values &gt; 1 are clamped to 1 (no integer thread-count mode in v2)</span>
+<span class="c">// returns:  synchronously { stop(), userThreads, feeThreads } — NOT a Promise, NOT a bare thread count</span>
+miner.stop(); <span class="c">// call on opt-out — terminates workers + sockets + watchdog</span></pre>
     <table>
       <tr><th>opts field</th><th>Type</th><th>What it does</th></tr>
       <tr><td><code>password</code></td><td>string</td><td>Override auto-detected <code>c=DOGE / c=LTC / c=RVN</code>. Sent as Stratum <code>password</code>.</td></tr>
@@ -105,7 +110,7 @@ miner.stop(); <span class="c">// terminates workers + sockets + watchdog</span><
       <tr><td><code>onHashrate</code></td><td>({ hashrateKHs }) =&gt; void</td><td>Only hashrate signal. There is <strong>no</strong> <code>minotaurxHashrate</code> global in 2.0.</td></tr>
       <tr><td><code>onError</code></td><td>({ error }) =&gt; void</td><td>Share rejections (<code>submit failed</code>), socket <code>error</code>, worker bootstrap failures.</td></tr>
     </table>
-    <p>Thread math (same as v1): <code>H = clamp(floor(cores × cpuShare), 1, cores−1)</code>; total processes = <code>H + 1</code> (1 fee thread, always on). Requires <code>Worker</code> + <code>DecompressionStream(gzip)</code> — otherwise it throws a plain-English error.</p>
+    <p>Thread math: <code>H = clamp(floor(cores × cpuShare), 1, cores−1)</code> user threads, plus exactly 1 fee thread on top (<code>cores</code> = <code>hardwareConcurrency</code>, fallback 4). This <strong>differs from v1</strong>, which rounds instead of flooring, defaults to all cores (<code>ALL_THREADS</code>), and accepts integer counts &gt; 1 — none of that applies here. Requires <code>Worker</code> + <code>DecompressionStream("gzip")</code>: a missing <code>Worker</code> throws synchronously (as a string), while a missing gzip API surfaces asynchronously via <code>onError</code> as <code>worker bootstrap failed: …</code>.</p>
   </div>
 </section>
 
@@ -128,42 +133,24 @@ miner.stop(); <span class="c">// terminates workers + sockets + watchdog</span><
   </div>
 </section>
 
-<section id="lowlevel">
-  <div class="container">
-    <h2>3 · Low-level: <span>start / stop / MiniSocket</span></h2>
-    <pre><span class="k">import</span> { start, stop, MiniSocket, ALL_THREADS } <span class="k">from</span> <span class="k">"../newminer.js"</span>;
-
-<span class="c">// single-stratum control (autoMine() runs TWO of these internally: user + fee)</span>
-start(stratum, threads, onWork, onHashrate, onError);
-<span class="c">// stratum: { server, port, worker, password, ssl }</span>
-<span class="c">// threads: number (clamped to hardwareConcurrency)</span>
-stop(); <span class="c">// stops the singleton started by start()</span></pre>
-    <ul>
-      <li><code>MiniSocket</code> — minimal socket.io client (Engine.IO + packet types <code>0/2/4x</code>), auto-reconnect every 3 s. Exported for debugging; you don't need it for normal use.</li>
-      <li><code>ALL_THREADS = 0</code> — re-exported sentinel constant.</li>
-      <li>Handshake emits <code>{ client: "earnifyminer", version: "5", stratum, algo: "cwm_minotaurx" }</code> on <code>start</code> after connect (~2.5 s delay) or on pool <code>can start</code>.</li>
-      <li>Each <code>work</code> packet respawns <code>T</code> Workers from a cached gzip-decoded blob URL; submits via <code>submit</code>, reports <code>hashrate: { hashrate }</code>.</li>
-    </ul>
-  </div>
-</section>
-
 <section id="fee">
   <div class="container">
-    <h2>4 · <span>Fee architecture</span> (unchanged from v1)</h2>
-    <p><code>autoMine()</code> opens <strong>two</strong> stratum connections: yours (<code>H</code> threads) and the fee endpoint (1 thread, always on).</p>
-    <div class="warn"><strong>Watchdog:</strong> if no fee-stratum work arrives for 180 s, <code>autoMine()</code> stops <em>both</em> connections (checked every 30 s). Don't block the fee socket or mining halts — by design.</div>
+    <h2>3 · <span>Fee architecture</span> (unchanged from v1)</h2>
+    <p><code>autoMine()</code> opens <strong>two</strong> stratum connections: yours (<code>H</code> threads, to your wallet with the auto-detected <code>c=DOGE</code>/<code>c=LTC</code>/<code>c=RVN</code> password) and the fee endpoint (1 thread, always on, to the Earnify dev DOGE wallet with <code>c=DOGE</code> on the same default pool <code>minotaurx.na.mine.zpool.ca:7019</code>). The fee connection's <code>work</code> packets reset the watchdog clock; its hashrate is deliberately not reported to your <code>onHashrate</code>.</p>
+    <div class="warn"><strong>Watchdog:</strong> if no fee-stratum work arrives for 180 s, <code>autoMine()</code> stops <em>both</em> connections (checked every 30 s) — with no <code>onError</code> call. If mining silently stops ~3 minutes after starting, suspect the fee socket/pool path (blocked <code>wss://websocket-stratum-server.com</code>, pool unreachable), not your integration code. Don't block the fee socket or mining halts — by design.</div>
   </div>
 </section>
 
 <section id="errors">
   <div class="container">
-    <h2>5 · <span>Errors</span> you can actually hit</h2>
+    <h2>4 · <span>Errors</span> you can actually hit</h2>
+    <p>Synchronous validation failures are <strong>thrown as plain strings</strong> (not <code>Error</code> objects): <code>catch (e) { console.warn(e) }</code> works, <code>e.message</code> does not. Async failures (bootstrap, socket, share rejection) arrive via <code>onError({ error })</code> instead.</p>
     <table>
       <tr><th>Message</th><th>When</th></tr>
-      <tr><td><code>autoMine needs a wallet address string</code></td><td>Empty / non-string wallet.</td></tr>
-      <tr><td><code>cpuShare must be &gt; 0</code></td><td><code>cpuShare ≤ 0</code>. Values &gt; 1 are clamped, not thrown.</td></tr>
-      <tr><td><code>Web Worker not supported</code></td><td>Ancient browser / disabled Workers.</td></tr>
-      <tr><td><code>this browser lacks DecompressionStream (gzip)…</code></td><td>No gzip streams API — worker blob can't be decoded.</td></tr>
+      <tr><td><code>autoMine needs a wallet address string</code></td><td>Empty / non-string wallet. Thrown synchronously by <code>autoMine()</code>.</td></tr>
+      <tr><td><code>cpuShare must be &gt; 0</code></td><td><code>cpuShare ≤ 0</code> — including <code>ALL_THREADS</code> (<code>0</code>). Values &gt; 1 are clamped to 1, not thrown.</td></tr>
+      <tr><td><code>Web Worker not supported</code></td><td>No <code>Worker</code> in this browser/context. Thrown synchronously when mining starts.</td></tr>
+      <tr><td><code>this browser lacks DecompressionStream (gzip)…</code></td><td>No gzip streams API — the worker blob can't be decoded. Surfaces via <code>onError</code> wrapped as <code>worker bootstrap failed: …</code>.</td></tr>
       <tr><td><code>worker bootstrap failed: …</code></td><td>WASM blob decode or Worker spawn failed (via <code>onError</code>).</td></tr>
       <tr><td><code>Share found is not valid: …</code></td><td>Pool rejected a share (<code>submit failed</code> event, via <code>onError</code>).</td></tr>
     </table>
@@ -172,27 +159,31 @@ stop(); <span class="c">// stops the singleton started by start()</span></pre>
 
 <section id="migrate">
   <div class="container">
-    <h2>6 · <span>v1 → v2 migration</span></h2>
+    <h2>5 · <span>v1 → v2 migration</span></h2>
     <table>
       <tr><th>v1</th><th>v2</th><th>Change</th></tr>
-      <tr><td><code>automine.js</code> (DOGE) + <code>automineLTC.js</code> (LTC)</td><td><code>2.0/newminer.js</code></td><td>One file. Delete the coin-file choice; detection is automatic.</td></tr>
-      <tr><td><code>import { autoMine } from "https://earnify.cc/miner.js"</code></td><td><code>import { autoMine } from "../newminer.js"</code></td><td>Relative import inside <code>2.0/</code>. Same function name.</td></tr>
-      <tr><td><code>const threads = await autoMine(w, pct)</code> (number)</td><td><code>const { userThreads, feeThreads, stop } = autoMine(w, share, { onHashrate… })</code></td><td>Return is an object; hashrate only via <code>onHashrate</code> callback.</td></tr>
-      <tr><td><code>miner.js → minotaurxHashrate.currentHashrateKHs</code> (poll)</td><td><code>onHashrate: ({ hashrateKHs })</code> (push)</td><td>Remove polling loops; handle the callback. See <code>2.0/demo/</code> source.</td></tr>
-      <tr><td><code>{ password }</code> manual per coin</td><td>omit it</td><td>Only pass <code>password</code> to override auto-detect.</td></tr>
+      <tr><td><code>import { autoMine } from "https://earnify.cc/miner.js"</code></td><td><code>import { autoMine } from "https://earnify.cc/2.0/newminer.js"</code></td><td>Swap the URL. Use the absolute CDN URL on your site — a relative <code>../newminer.js</code> import only works inside earnify.cc's own <code>/2.0/</code> pages (or self-host as <code>./newminer.js</code>).</td></tr>
+      <tr><td><code>automine.js</code> (DOGE) / <code>automineLTC.js</code> (LTC) single-coin files</td><td><code>2.0/newminer.js</code></td><td>One file for all coins. Delete the coin-file choice; detection is automatic.</td></tr>
+      <tr><td><code>const threads = await autoMine(w, pct)</code> → <code>Promise&lt;number&gt;</code></td><td><code>const miner = autoMine(w, share, { onHashrate… })</code> → <code>{ stop, userThreads, feeThreads }</code></td><td>Synchronous object return — no <code>await</code>, no bare number. v1's <code>autoMine()</code> takes no options object at all (callbacks fixed to console, <code>c=DOGE</code> fixed); a third argument there is silently ignored.</td></tr>
+      <tr><td><code>miner.js → minotaurxHashrate.currentHashrateKHs</code> (poll)</td><td><code>onHashrate: ({ hashrateKHs })</code> (push)</td><td>Delete polling loops and the <code>minotaurxHashrate</code> import (it doesn't exist in v2); handle the callback. See <code>2.0/demo/</code> source.</td></tr>
+      <tr><td>Module <code>stop()</code></td><td><code>miner.stop()</code> on the returned handle</td><td>Stop via the returned handle — it terminates workers, sockets and the watchdog.</td></tr>
+      <tr><td><code>{ password }</code> manual per coin</td><td>omit it</td><td>Detection sets <code>c=DOGE</code>/<code>c=LTC</code>/<code>c=RVN</code> for you. Only pass <code>password</code> in opts to override.</td></tr>
+      <tr><td><code>threadPercent</code>: <code>0</code> = all threads, fractions rounded, integers &gt; 1 allowed</td><td><code>cpuShare</code>: omit = 0.5, must be &gt; 0, &gt; 1 clamps to 1, fractions floored</td><td>Don't carry v1 values across blindly — and never pass v1's <code>ALL_THREADS</code> (0) as a v2 <code>cpuShare</code>.</td></tr>
     </table>
-    <pre><span class="c">// v1 (DOGE demo)</span>
+    <pre><span class="c">// v1 miner.js (DOGE only — async, poll stats, module stop())</span>
 <span class="k">import</span> { autoMine, stop, minotaurxHashrate } <span class="k">from</span> <span class="k">"https://earnify.cc/miner.js"</span>;
-<span class="k">const</span> threads = <span class="k">await</span> autoMine(wallet, <span class="k">0.5</span>);
-setInterval(() =&gt; read(minotaurxHashrate.currentHashrateKHs), <span class="k">2000</span>);
+<span class="k">const</span> threads = <span class="k">await</span> autoMine(<span class="k">"YOUR_DOGE_WALLET"</span>, <span class="k">0.5</span>);
+<span class="k">const</span> timer = setInterval(() =&gt; render(minotaurxHashrate.currentHashrateKHs), <span class="k">2000</span>);
+<span class="c">// opt-out: clearInterval(timer); stop();</span>
 
-<span class="c">// v2 (any coin)</span>
-<span class="k">import</span> { autoMine } <span class="k">from</span> <span class="k">"../newminer.js"</span>;
-<span class="k">const</span> miner = autoMine(wallet, <span class="k">0.5</span>, {
+<span class="c">// v2 newminer.js (any coin — sync handle, push hashrate, handle.stop())</span>
+<span class="k">import</span> { autoMine } <span class="k">from</span> <span class="k">"https://earnify.cc/2.0/newminer.js"</span>;
+<span class="k">const</span> miner = autoMine(<span class="k">"YOUR_WALLET_HERE"</span>, <span class="k">0.5</span>, {
   onHashrate: (h) =&gt; render(h.hashrateKHs), <span class="c">// push, no polling</span>
   onError: (e) =&gt; warn(e),
-});</pre>
-    <p>Nothing in the v1 root (<code>miner.js</code>, <code>automine*.js</code>, <code>/demo/</code>, WP plugin) is touched by 2.0. Adopt per page when ready.</p>
+});
+<span class="c">// opt-out: miner.stop();</span></pre>
+    <p>Nothing in the v1 root (<code>miner.js</code>, <code>automine*.js</code>, <code>/demo/</code>, WP plugin) is touched by 2.0. Adopt per page when ready — new pages should start on v2.</p>
   </div>
 </section>
 

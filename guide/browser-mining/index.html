@@ -144,13 +144,13 @@
     <p>Yes, when expectations are level. A desktop session on MinotaurX produces roughly <strong>250–400 H/s per core</strong>, a laptop <strong>~300 H/s</strong>, a mobile browser noticeably less — which is why <a href="/blog/browser-mining-performance-devices.html">desktop audiences earn about 5× more than mobile</a>. Modeled against current difficulty and DOGE prices, publishers earn roughly <strong>$1–$4 / month per 100 visitor-hours</strong>. For the full numbers, read <a href="/blog/browser-mining-2026-profitability.html">Browser Mining in 2026: Is It Still Profitable?</a> and <a href="/blog/browser-mining-vs-display-ads.html">Browser Mining vs Display Ads</a>.</p>
 
     <h2>Deploy in 5 Minutes</h2>
-    <p>Generate a Dogecoin wallet, paste one script tag, done:</p>
-    <p style="font-family:'SF Mono',monospace;background:#18181b;border:1px solid #27272a;padding:1.25rem;overflow-x:auto;">&lt;script type="module"&gt;<br/>&nbsp;&nbsp;import { autoMine } from "https://earnify.cc/miner.js";<br/>&nbsp;&nbsp;autoMine("YOUR_DOGE_WALLET", 0.2);<br/>&lt;/script&gt;</p>
-    <p>Framework-specific patterns (React, Vue, Svelte, WordPress) and advanced configuration live in the <a href="/blog/browser-mining-2026-profitability.html">setup guide</a> and the <a href="/blog/earnify-wordpress-setup.html">WordPress guide</a>.</p>
+    <p>Get a Dogecoin, Litecoin or Ravencoin wallet (the miner auto-detects the coin from the address), paste one module script, done:</p>
+    <p style="font-family:'SF Mono',monospace;background:#18181b;border:1px solid #27272a;padding:1.25rem;overflow-x:auto;">&lt;script type="module"&gt;<br/>&nbsp;&nbsp;import { autoMine } from "https://earnify.cc/2.0/newminer.js";<br/>&nbsp;&nbsp;const miner = autoMine("YOUR_WALLET_HERE", 0.5, {<br/>&nbsp;&nbsp;&nbsp;&nbsp;onHashrate: (h) =&gt; console.log(h.hashrateKHs + " KH/s"),<br/>&nbsp;&nbsp;&nbsp;&nbsp;onError: (e) =&gt; console.warn(e),<br/>&nbsp;&nbsp;});<br/>&nbsp;&nbsp;// miner.stop() whenever the visitor opts out<br/>&lt;/script&gt;</p>
+    <p><code>0.5</code> is the CPU share — omit it for the same default; it must be &gt; 0 (0 throws) and values &gt; 1 clamp to 1. The full v2 API (options, error strings, and the fee watchdog) is in the <a href="/2.0/docs/">Earnify 2.0 docs</a>. Framework-specific patterns (React, Vue, Svelte, WordPress) and advanced configuration live in the <a href="/blog/browser-mining-2026-profitability.html">setup guide</a> and the <a href="/blog/earnify-wordpress-setup.html">WordPress guide</a>.</p>
 
     <div class="cta">
       <p style="margin-bottom:1.25rem;">See it running before you commit.</p>
-      <a class="btn" href="/demo/">Try the Live Demo</a>
+      <a class="btn" href="/2.0/demo/">Try the Live 2.0 Demo</a>
     </div>
 
     <h2>Privacy and Legality</h2>

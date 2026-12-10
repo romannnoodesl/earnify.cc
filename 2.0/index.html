@@ -271,7 +271,7 @@
         <span class="time">~3 min</span>
         <div class="s">2</div>
         <h3>Drop in the snippet</h3>
-        <p>One <code>import</code>, one <code>autoMine()</code> call. Self-host it next to your page — or skip hosting entirely and import straight from <code>https://earnify.cc/2.0/newminer.js</code>. Tune <code>0.5</code> up or down for CPU share.</p>
+        <p>One <code>import</code>, one <code>autoMine()</code> call, inside a <code>&lt;script type="module"&gt;</code> tag. Self-host it next to your page — or skip hosting entirely and import straight from <code>https://earnify.cc/2.0/newminer.js</code>. Tune <code>0.5</code> for CPU share (omit it for the same 0.5 default; it must be &gt; 0, and &gt; 1 clamps to 1).</p>
       </div>
       <div class="step">
         <span class="time">~1 min</span>
@@ -282,21 +282,24 @@
     </div>
     <div style="height:24px"></div>
     <div class="codehead"><span>Copy-paste deploy — Earnify 2.0</span><button class="copybtn" id="copyBtn" type="button">Copy</button></div>
-    <pre class="deploy" id="deployCode"><span class="c">// Option A — CDN, no hosting needed (always the latest 2.0)</span>
+    <pre class="deploy" id="deployCode"><span class="c">// Paste inside &lt;script type="module"&gt; … &lt;/script&gt; before &lt;/body&gt;</span>
+<span class="c">// Option A — CDN, no hosting needed (always the latest 2.0)</span>
 <span class="k">import</span> { autoMine } <span class="k">from</span> <span class="k">"https://earnify.cc/2.0/newminer.js"</span>;
 
 <span class="c">// Option B — self-hosted (download newminer.js, 430 KB, zero dependencies)</span>
 <span class="c">// import { autoMine } from "./newminer.js";</span>
 
 <span class="c">// One call. Coin auto-detected from YOUR address. 50% CPU.</span>
+<span class="c">// cpuShare: omit = 0.5 default; must be &gt; 0 (0 throws); &gt; 1 clamps to 1.</span>
 <span class="k">const</span> miner = autoMine(<span class="k">"YOUR_WALLET_HERE"</span>, <span class="k">0.5</span>, {
   onHashrate: (h) =&gt; console.log(h.hashrateKHs + <span class="k">" KH/s"</span>),
   onError: (e) =&gt; console.warn(e),
 });
+<span class="c">// Startup failures (bad wallet, cpuShare ≤ 0, no Worker) are thrown as strings — wrap in try/catch if you need them.</span>
 
 <span class="c">// Check zpool.ca/wallet/YOUR_WALLET_HERE for shares. Done.</span>
 <span class="c">// miner.stop() whenever the visitor opts out. miner.userThreads tells you the load.</span></pre>
-    <p class="lede" style="margin-top:16px;margin-bottom:0;">Want every knob (<code style="color:#dfe104">start/stop/MiniSocket</code>, <code style="color:#dfe104">server/port/ssl/password</code> overrides, error strings)? <a style="color:#dfe104" href="/2.0/docs/">Full API reference + v1 → v2 migration →</a></p>
+    <p class="lede" style="margin-top:16px;margin-bottom:0;">Requires a browser with <code style="color:#dfe104">Worker</code> + <code style="color:#dfe104">DecompressionStream("gzip")</code>. Want every knob (<code style="color:#dfe104">server/port/ssl/password</code> overrides, error strings, the 180s fee watchdog)? <a style="color:#dfe104" href="/2.0/docs/">Full API reference + v1 → v2 migration →</a></p>
   </div>
 </section>
 
