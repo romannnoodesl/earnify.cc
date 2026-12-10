@@ -789,7 +789,7 @@
       }
     </style>
     <div id="v2banner" role="region" aria-label="Earnify 2.0 announcement">
-      <a href="/2.0/" class="v2link">Announcement: Earnify 2.0 is here — one 430 KB miner for every wallet. Check it out →</a>
+      <a href="/2.0/demo/" class="v2link">Earnify 2.0 is live: one ~430 KiB miner for DOGE, LTC &amp; RVN wallets — see it run live →</a>
       <button id="v2close" type="button" onclick="closeV2Banner()" aria-label="Dismiss announcement">✕</button>
     </div>
     <script>
@@ -884,9 +884,9 @@
             >Deploy</a
           >
           <a
-            href="/demo/"
+            href="/2.0/demo/"
             class="nav-link focus-ring text-sm uppercase tracking-widest text-muted-fg hover:text-accent transition-colors px-4 py-2"
-            >Demo</a
+            >2.0 Demo</a
           >
           <a
             href="/blog/"
@@ -919,7 +919,7 @@
           <a href="#architecture" data-section="architecture">Architecture</a>
           <a href="#economics" data-section="economics">Economics</a>
           <a href="#deploy" data-section="deploy">Deploy</a>
-          <a href="/demo/">Demo</a>
+          <a href="/2.0/demo/">2.0 Demo</a>
           <a href="/blog/">Blog</a>
           <a href="#faq" data-section="faq">FAQ</a>
         </div>
@@ -1029,7 +1029,7 @@
           into cryptocurrency — no ads, no cookies, and zero user data. A
           single script tag connects browsers directly to mining pools over
           the Stratum protocol, and 90% of yield is paid straight to the
-          publisher's Dogecoin wallet. The platform charges a flat 10% fee.
+          publisher's Dogecoin wallet. The platform charges a flat 10% fee. The new Earnify 2.0 miner upgrades this: one ~430 KiB file (56% smaller) that auto-detects Dogecoin, Litecoin and Ravencoin wallets — <a href="/2.0/demo/" class="text-accent hover:underline">try the live 2.0 demo →</a>.
           <a href="/guide/browser-mining/" class="text-accent hover:underline">Read the complete guide →</a>
         </p>
 
@@ -1095,15 +1095,19 @@
             </span>
           </a>
           <a
-            href="/demo/"
+            href="/2.0/demo/"
             class="magnetic-btn focus-ring inline-flex items-center justify-center gap-3 border-2 border-accent text-accent font-bold uppercase tracking-tighter text-sm md:text-base px-8 py-4 md:py-5 hover:bg-accent hover:text-bg transition-colors rounded-[var(--radius-lg,12px)]"
             data-strength="0.25"
           >
             <span class="magnetic-btn-inner">
-              Try the Live Demo →
+              Try the Live 2.0 Demo →
             </span>
           </a>
         </div>
+        <p class="text-sm text-muted-fg mt-5 reveal reveal-up" style="transition-delay:0.65s">
+          Earnify 2.0: ~430 KiB · DOGE / LTC / RVN auto-detected · 60-second install —
+          <a href="/2.0/demo/" class="text-accent hover:underline">see it live</a>
+        </p>
       </div>
 
       
@@ -2248,9 +2252,10 @@
               </div>
               <span
                 class="text-xs md:text-sm font-bold uppercase tracking-tighter"
-                >implementation.html</span
+                >implementation.html — v2 recommended</span
               >
             </div>
+            <a href="/2.0/demo/" class="focus-ring text-xs uppercase tracking-widest text-accent hover:text-fg transition-colors font-medium" style="margin-left:auto;margin-right:1.25rem">Try it live first</a>
             <button
               onclick="navigator.clipboard.writeText(document.getElementById('codeblock').textContent)"
               class="focus-ring text-xs uppercase tracking-widest text-muted-fg hover:text-accent transition-colors font-medium"
@@ -2283,9 +2288,33 @@
         <p class="text-sm md:text-base text-muted-fg leading-tight mt-4">
           Already on v1 (<code>miner.js</code>)? It still works — DOGE-only
           <code>autoMine()</code> with pollable <code>minotaurxHashrate</code> stats.
-          New installs should use the v2 snippet above.
+          New installs should use the v2 snippet above. v2 always runs exactly
+          1 fee thread on top of yours, and visitors can opt out anytime via
+          <code>miner.stop()</code>.
           <a href="/2.0/docs/" class="text-accent underline">v2 API reference + v1 → v2 migration →</a>
         </p>
+
+        <!-- v2 wallet detector (display only — mirrors newminer.js coinPass) -->
+        <div class="border-2 border-border p-6 md:p-8 mt-6 reveal reveal-up">
+          <p class="text-sm md:text-base font-bold uppercase tracking-tighter mb-2">Not sure which coin your wallet is?</p>
+          <p class="text-sm md:text-base text-muted-fg leading-tight mb-4">Paste any DOGE, Litecoin or Ravencoin address — detection only, nothing runs and nothing leaves this page.</p>
+          <input id="coinCheckInput" type="text" placeholder="Paste a wallet address…" spellcheck="false" autocomplete="off" class="w-full bg-muted border border-border px-4 py-3 text-sm md:text-base font-mono focus-ring rounded-[var(--radius-md,8px)]" />
+          <p id="coinCheckResult" class="text-sm md:text-base text-accent mt-3" aria-live="polite">Your payout coin and pool password will appear here.</p>
+          <script>
+            (function () {
+              var input = document.getElementById("coinCheckInput");
+              var out = document.getElementById("coinCheckResult");
+              function detect(a) {
+                a = String(a || "").trim();
+                if (!a) return "Your payout coin and pool password will appear here.";
+                if (/^ltc1/i.test(a) || /^[LM]/.test(a)) return "Litecoin (LTC) — pool password c=LTC";
+                if (/^R/.test(a)) return "Ravencoin (RVN) — pool password c=RVN";
+                return "Dogecoin (DOGE) — pool password c=DOGE (default for anything else)";
+              }
+              if (input && out) input.addEventListener("input", function () { out.textContent = detect(input.value); });
+            })();
+          </script>
+        </div>
 
         <!-- Framework guides -->
         <div
@@ -2304,7 +2333,8 @@
             </h4>
             <p class="text-sm" style="color: var(--color-muted-fg)">
               Import in useEffect with cleanup. Ensure client-side only via
-              typeof window check.
+              typeof window check. For v2, call <code>miner.stop()</code> on the
+              returned handle in cleanup.
             </p>
           </div>
           <div class="glass-card p-6 md:p-8 cursor-default rounded-[var(--radius-xl,16px)]">
@@ -2320,7 +2350,7 @@
             </h4>
             <p class="text-sm" style="color: var(--color-muted-fg)">
               Initialize in onMounted(). Use onUnmounted() for graceful worker
-              termination.
+              termination — with v2, call <code>miner.stop()</code> there.
             </p>
           </div>
           <div class="glass-card p-6 md:p-8 cursor-default rounded-[var(--radius-xl,16px)]">
@@ -3054,8 +3084,8 @@ Complete walkthrough from creating your Dogecoin wallet to seeing
                 >
               </li>
               <li>
-                <a href="/demo/" class="focus-ring hover:text-accent transition-colors"
-                  >Live Demo</a
+                <a href="/2.0/demo/" class="focus-ring hover:text-accent transition-colors"
+                  >Live 2.0 Demo</a
                 >
               </li>
               <li>
