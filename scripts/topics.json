@@ -362,7 +362,7 @@
       "slug": "creator-tip-jar-mining-alternative",
       "category": "Revenue Strategy",
       "description": "Positioning opt-in mining as a no-cost tip jar for newsletters, podcasts, and indie creators — consent copy that converts.",
-      "used": false
+      "used": true
     },
     {
       "title": "Litecoin Payouts for Publishers: When LTC Beats DOGE on Fees and Speed",
@@ -421,5 +421,5 @@
       "used": false
     }
   ],
-  "nextTopicIndex": 51
+  "nextTopicIndex": 52
 }

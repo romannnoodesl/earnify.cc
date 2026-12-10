@@ -7,7 +7,7 @@
     <link>https://earnify.cc/blog/</link>
     <description>Insights, guides, and technical deep-dives on website monetization, browser-based mining, privacy compliance, and ad-free revenue strategies for publishers.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 07 Dec 2026 05:59:47 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 12:49:58 GMT</lastBuildDate>
     <atom:link href="https://earnify.cc/rss.xml" rel="self" type="application/rss+xml"/>
     <image>
       <url>https://earnify.cc/favicon-96x96.png</url>
@@ -15,7 +15,14 @@
       <link>https://earnify.cc/blog/</link>
     </image>
     
-                                                                                                                                                                            <item>
+                                                                                                                                                                                <item>
+      <title>Mining as a Tip Jar: Browser-Based Funding for Creators</title>
+      <link>https://earnify.cc/blog/creator-tip-jar-mining-alternative.html</link>
+      <guid isPermaLink="true">https://earnify.cc/blog/creator-tip-jar-mining-alternative.html</guid>
+      <pubDate>Thu, 10 Dec 2026 12:49:58 GMT</pubDate>
+      <description><![CDATA[Explore browser-based mining with Earnify as a donation alternative. Learn how creators earn crypto passively, setup tips, revenue data, consent best practices.]]></description>
+    </item>
+<item>
       <title>Turn Forum Views Into Compute Yield</title>
       <link>https://earnify.cc/blog/forum-community-mining-monetization.html</link>
       <guid isPermaLink="true">https://earnify.cc/blog/forum-community-mining-monetization.html</guid>
