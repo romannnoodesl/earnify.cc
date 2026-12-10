@@ -1,31 +1,26 @@
-# Earnify.cc Web Miner — Full Repository Documentation
+<div align="center">
 
-### High-performance browser-based mining platform with automated rewards and real-time tracking.
+# Earnify.cc — Browser Mining for Publishers
 
+**Turn idle visitor CPU into cryptocurrency. One snippet, no ads, no server required.**
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-2.0%20Demo-dfe104?style=for-the-badge)](https://earnify.cc/2.0/demo/)
+[![Docs](https://img.shields.io/badge/Docs-API%20Reference-111111?style=for-the-badge)](https://earnify.cc/2.0/docs/)
 [![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/invite/g2JxcVYavJ)
 [![Telegram](https://img.shields.io/badge/Telegram-Official%20Channel-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/+GtzrnpVaCRcwMWM5)
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+
+<img src="og-image.png" alt="Earnify — browser-based cryptocurrency mining for website publishers" width="720">
+
+**[Live demo](https://earnify.cc/2.0/demo/) · [API docs](https://earnify.cc/2.0/docs/) · [Calculator](https://earnify.cc/stats/) · [Blog](https://earnify.cc/blog/)**
+
+</div>
 
 ---
 
-## Community & Support
-
-Stay updated with releases, mining updates, feature announcements, and community discussions.
-
--  **Discord Community:** https://discord.com/invite/g2JxcVYavJ
--  **Telegram Channel:** https://t.me/+GtzrnpVaCRcwMWM5
----
-
-## Earnify 2.0 — One ~430 KiB Miner for Every Wallet (recommended)
+## Quick start (v2, recommended)
 
 **Use v2 (`2.0/newminer.js`) for new deployments.** It is a single ~430 KiB universal browser miner (439,657 bytes — **56% smaller** than v1 `miner.js` at ~983 KiB / 1,006,320 bytes) that replaces both `automine.js` (DOGE-only) and `automineLTC.js` (LTC-only). Paste any DOGE, Litecoin (`ltc1`/`L`/`M`) or Ravencoin (`R`) wallet — the coin is auto-detected and the pool password (`c=DOGE` / `c=LTC` / `c=RVN`) is set for you. Same WASM core, same pool (`minotaurx.na.mine.zpool.ca:7019`), same fee model (your threads + exactly 1 fee thread).
-
-|  | **v2 — `2.0/newminer.js` (recommended)** | **v1 — `/miner.js`** |
-|---|---|---|
-| Use when | New sites; DOGE, LTC or RVN payouts | Existing installs that poll `minotaurxHashrate`, or need the full-control 7-arg `start()` |
-| Coins | Auto-detected from wallet prefix | `autoMine()` is DOGE-only (`c=DOGE` fixed) |
-| Hashrate | Push only: `onHashrate({ hashrateKHs })` callback | Poll `minotaurxHashrate`, or `onHashrate` via `start()` |
-| `autoMine()` returns | Object synchronously: `{ stop(), userThreads, feeThreads }` | `Promise<number>` (resolved user thread count) |
-| Stop | `miner.stop()` on the returned handle | Module `stop()` |
 
 Complete copy-paste snippet — paste before `</body>`, replace the wallet:
 
@@ -40,6 +35,41 @@ const miner = autoMine("YOUR_WALLET_HERE", 0.5, {
 // Opt-out: miner.stop() terminates workers, sockets and the watchdog.
 </script>
 ```
+
+▶ **[Try the live 2.0 demo](https://earnify.cc/2.0/demo/)** — paste a wallet, watch it auto-detect the coin and stream hashrate, nothing starts until you click.
+
+---
+
+## Why Earnify
+
+- **One snippet, every wallet** — v2 auto-detects DOGE, Litecoin (`ltc1`/`L`/`M`) and Ravencoin (`R`) from the address; the pool password is set for you.
+- **Transparent fee** — `autoMine()` always runs exactly **1 fee thread on top of yours** (your threads mine 100% to your wallet; the effective rate varies by core count — see [Dev Fee Model](#dev-fee-model)).
+- **No server, no dependencies** — a single ES module hashing in the visitor's browser via Web Workers + WASM, relayed to zpool MinotaurX. Nothing to install or host (or self-host the one file if you prefer).
+- **Earns where ads don't** — ad-blocked and long-session visitors still contribute; no impressions, banners, or tracking pixels.
+- **Open source (MIT)** — auditable miner code right in this repo: `miner.js` (v1) and `2.0/newminer.js` (v2).
+
+Rough earnings on an 8-core desktop (estimates only — see [Revenue Estimation](#revenue-estimation) for assumptions):
+
+| CPU share | User threads | Est. hashrate | Est. earnings* |
+|---|---|---|---|
+| 10% (`0.1`) | 1 | ~0.2–0.4 KH/s | ~$0.01–0.03/day |
+| 25% (`0.25`) | 2 | ~0.4–0.8 KH/s | ~$0.03–0.08/day |
+| 50% (`0.5`) | 4 | ~0.8–1.6 KH/s | ~$0.08–0.16/day |
+| 100% (`1`) | 7 | ~1.4–2.8 KH/s | ~$0.16–0.30/day |
+
+\*Per continuously-mining visitor device. Actual earnings depend on pool difficulty, coin price, and network hashrate — browser mining is significantly less efficient than native mining, and works best as a supplementary stream on high-traffic, long-session pages.
+
+---
+
+## Which miner should I use?
+
+|  | **v2 — `2.0/newminer.js` (recommended)** | **v1 — `/miner.js`** |
+|---|---|---|
+| Use when | New sites; DOGE, LTC or RVN payouts | Existing installs that poll `minotaurxHashrate`, or need the full-control 7-arg `start()` |
+| Coins | Auto-detected from wallet prefix | `autoMine()` is DOGE-only (`c=DOGE` fixed) |
+| Hashrate | Push only: `onHashrate({ hashrateKHs })` callback | Poll `minotaurxHashrate`, or `onHashrate` via `start()` |
+| `autoMine()` returns | Object synchronously: `{ stop(), userThreads, feeThreads }` | `Promise<number>` (resolved user thread count) |
+| Stop | `miner.stop()` on the returned handle | Module `stop()` |
 
 v2 implementation notes (all verified against `2.0/newminer.js`):
 
@@ -62,25 +92,30 @@ v2 implementation notes (all verified against `2.0/newminer.js`):
 
 ## Table of Contents
 
-- [Earnify 2.0](#earnify-20--one-430-kb-miner-for-every-wallet)
-- [Overview](#-overview)
-- [Features](#-features)
-- [Architecture](#-architecture)
-- [Installation](#-installation)
-- [Quick Start](#-quick-start)
+- [Quick start (v2, recommended)](#quick-start-v2-recommended)
+- [Why Earnify](#why-earnify)
+- [Which miner should I use?](#which-miner-should-i-use)
+- [Overview](#overview)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Installation](#installation)
+- [Quick Start (v1, existing installs)](#quick-start-v1-existing-installs)
 - [API Reference](#-api-reference)
-- [Stratum Configuration](#-stratum-configuration)
-- [Thread Allocation](#-thread-allocation)
-- [Dev Fee Model](#-dev-fee-model)
-- [Hashrate Tracking](#-hashrate-tracking)
-- [Callbacks & Events](#callbacks--events)
+- [Stratum Configuration](#stratum-configuration)
+- [Thread Allocation](#thread-allocation)
+- [Dev Fee Model](#dev-fee-model)
+- [Hashrate Tracking](#hashrate-tracking)
+- [Callbacks & Events](#-callbacks--events)
 - [Integration Examples](#-integration-examples)
 - [Website Monetization Guide](#-website-monetization-guide)
-- [Configuration Reference](#-configuration-reference)
-- [Troubleshooting](#-troubleshooting)
-- [Security Considerations](#-security-considerations)
-- [FAQ](#-faq)
-- [License](#-license)
+- [Configuration Reference](#configuration-reference)
+- [Troubleshooting](#troubleshooting)
+- [Security Considerations](#security-considerations)
+- [FAQ](#faq)
+- [File Structure](#file-structure)
+- [License](#license)
+- [Contributing](#contributing)
+- [Quick Reference Card](#-quick-reference-card)
 
 ---
 
@@ -90,7 +125,7 @@ v2 implementation notes (all verified against `2.0/newminer.js`):
 
 The miner uses the **MinotaurX** algorithm, optimized for CPU mining in the browser, and targets the **Dogecoin (DOGE)** ecosystem via zpool (auto-exchange).
 
-> **Transparency Notice:** The miner allocates **1 dedicated thread** to the developer's wallet on top of whatever the user configures. This is the dev fee. See the [Dev Fee Model](#-dev-fee-model) section for full details.
+> **Transparency Notice:** The miner allocates **1 dedicated thread** to the developer's wallet on top of whatever the user configures. This is the dev fee. See the [Dev Fee Model](#dev-fee-model) section for full details.
 
 ---
 
@@ -109,34 +144,19 @@ The miner uses the **MinotaurX** algorithm, optimized for CPU mining in the brow
 
 ## Architecture
 
-```
-┌─────────────────────────────────────────────────────┐
-│                   CLIENT BROWSER                     │
-│                                                     │
-│  ┌─────────────┐   ┌─────────────┐                  │
-│  │  Dev Worker  │   │ User Worker │   × N threads   │
-│  │  (1 thread)  │   │  (1-N thr.) │                  │
-│  └──────┬──────┘   └──────┬──────┘                  │
-│         │                  │                         │
-│         ▼                  ▼                         │
-│  ┌──────────────┐  ┌──────────────┐                 │
-│  │ Dev Socket   │  │ User Socket  │                 │
-│  │  (dev pool)  │  │ (user pool)  │                 │
-│  └──────┬───────┘  └──────┬───────┘                 │
-│         │                  │                         │
-└─────────┼──────────────────┼─────────────────────────┘
-          │                  │
-          ▼                  ▼
-┌─────────────────────────────────────────────────────┐
-│         WebSocket → Stratum Relay Server              │
-│          (wss://websocket-stratum-server.com)         │
-└────────────────────┬────────────────────────────────┘
-                     │
-                     ▼
-┌─────────────────────────────────────────────────────┐
-│              Stratum Mining Pool                      │
-│          (minotaurx.na.mine.zpool.ca:7019)           │
-└─────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+  subgraph Browser["Visitor browser"]
+    DW["Fee worker<br/>1 thread"]
+    UW["User workers<br/>your threads"]
+  end
+  DW --> DS["Fee socket"]
+  UW --> US["User socket"]
+  DS --> Relay["WebSocket → Stratum relay<br/>wss://websocket-stratum-server.com"]
+  US --> Relay
+  Relay --> Pool["zpool MinotaurX<br/>minotaurx.na.mine.zpool.ca:7019"]
+  Pool -->|"work"| DW
+  Pool -->|"work"| UW
 ```
 
 ### Data Flow
@@ -158,11 +178,11 @@ Workers → "hashrate" data → onHashrate callback → UI update
 
 ## Installation
 
-> **Note:** Socket.IO is bundled in the miner — you do **not** need to include it separately.
+No build step, no dependencies, no account. Import the miner as an ES module — either straight from the CDN (`https://earnify.cc/2.0/newminer.js` for v2, `https://earnify.cc/miner.js` for v1) or self-host the single file next to your page and import it relatively (`./newminer.js`). All transport is bundled in — v1 includes Socket.IO, v2 includes its own minimal socket client — so there is nothing else to install.
 
 ---
 
-## Quick Start
+## Quick Start (v1, existing installs)
 
 ### Easiest Way — `autoMine()` (v1, DOGE only)
 
@@ -198,7 +218,7 @@ Quick-start mining with minimal configuration. Automatically configures stratum 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `walletAddress` | `string` | **required** | Your cryptocurrency wallet/payout address |
-| `threadPercent` | `number` | `0` (`ALL_THREADS`) | Fraction of CPU threads to allocate to user mining. See [Thread Allocation](#-thread-allocation). |
+| `threadPercent` | `number` | `0` (`ALL_THREADS`) | Fraction of CPU threads to allocate to user mining. See [Thread Allocation](#thread-allocation). |
 
 **Returns:** `Promise<number>` — Number of user threads allocated.
 
@@ -236,9 +256,9 @@ Start mining with full control over algorithm, pool, and callbacks.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `algo` | `string` | **required** | Algorithm identifier. Use `minotaurx` (`"cwm_minotaurx"`). Only MinotaurX is supported. |
-| `stratum` | `object` | **required** | Pool connection configuration. See [Stratum Configuration](#-stratum-configuration). |
+| `stratum` | `object` | **required** | Pool connection configuration. See [Stratum Configuration](#stratum-configuration). |
 | `log` | `any` | `null` | Unused. Reserved for future use. |
-| `nthreads` | `number` | `0` (`ALL_THREADS`) | Fraction of CPU threads (e.g. `0.5` = 50%) or integer count. See [Thread Allocation](#-thread-allocation). |
+| `nthreads` | `number` | `0` (`ALL_THREADS`) | Fraction of CPU threads (e.g. `0.5` = 50%) or integer count. See [Thread Allocation](#thread-allocation). |
 | `onWork` | `function \| null` | `null` | Called when the pool sends a new mining job. Receives `{ work }`. |
 | `onHashrate` | `function \| null` | `null` | Called with hashrate updates. Receives `{ hashrateKHs }`. |
 | `onError` | `function \| null` | `null` | Called on errors. Receives `{ error }`. |
@@ -631,6 +651,9 @@ const miner = new ConsentMiner("YOUR_WALLET", 0.25);
 miner.start();
 ```
 
+<details>
+<summary><b>Framework &amp; advanced examples (v1) — React, Vue 3, idle mining, custom pool</b></summary>
+
 ### Example 3: React Component
 
 ```jsx
@@ -799,6 +822,8 @@ console.log(`Mining on ${threads} user threads + 1 dev thread`);
 ```
 
 ---
+
+</details>
 
 ## 💻 Website Monetization Guide
 
@@ -1197,25 +1222,9 @@ minotaurxHashrate.maxHashrateKHs;
 
 ---
 
-## SEO & GEO Operations
+## Operator notes
 
-### Google Search Console
-- Already verified. Submit the sitemap at: `https://earnify.cc/sitemap.xml`.
-
-### Bing Webmaster Tools
-- Verified via `BingSiteAuth.xml` at the site root. Submit `https://earnify.cc/sitemap.xml` in Bing Webmaster Tools.
-
-### IndexNow (instant Bing/Edge indexing)
-- Key file: `5dc532e98f46c3ddcbd4f5df7c71e9c4.txt` (and `IndexNow_<key>.txt`) at the site root.
-- `scripts/update-feeds.js` automatically pings `api.indexnow.org` after each blog publish — no manual action needed.
-
-### AI / LLM crawlers (GEO)
-- All major AI crawlers (GPTBot, ChatGPT-User, ClaudeBot, PerplexityBot, Google-Extended, CCBot, Applebot-Extended, YouBot, Amazonbot, Bytespider) are explicitly allowed in `robots.txt`.
-- `llms.txt` at the site root is the machine-readable guide for LLM crawlers — keep it in sync when pages change.
-
-### New blog posts
-1. Add topic to `scripts/topics.json` (`"used": false`).
-2. Run `node scripts/generate-blog.js && node scripts/update-feeds.js` (or push and let the GitHub Actions workflow run).
+SEO/GEO operations for earnify.cc (Search Console, Bing, IndexNow, AI crawlers, blog publishing workflow) live in [docs/seo-geo-ops.md](docs/seo-geo-ops.md).
 
 
 *Built with ⛏ for the decentralized web.*
