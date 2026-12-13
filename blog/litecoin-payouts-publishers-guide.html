@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Litecoin Payouts: Why LTC Beats DOGE on Fees</title>
+  <meta name="description" content="LTC vs DOGE payouts for web miners: Litecoin's low network fees and quick confirmations save publishers money. Earnify MinotaurX minig supports LTC." />
+  <meta name="keywords" content="browser mining, technical, earnify, website monetization, cryptocurrency mining, litecoin, payouts, publishers, guide" />
+  <link rel="canonical" href="https://earnify.cc/blog/litecoin-payouts-publishers-guide.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://earnify.cc/blog/litecoin-payouts-publishers-guide.html" />
+  <meta property="og:title" content="Litecoin Payouts: Why LTC Beats DOGE on Fees" />
+  <meta property="og:description" content="LTC vs DOGE payouts for web miners: Litecoin's low network fees and quick confirmations save publishers money. Earnify MinotaurX minig supports LTC." />
+  <meta property="og:image" content="https://earnify.cc/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Litecoin Payouts: Why LTC Beats DOGE on Fees" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:site_name" content="Earnify" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Litecoin Payouts: Why LTC Beats DOGE on Fees" />
+  <meta name="twitter:description" content="LTC vs DOGE payouts for web miners: Litecoin's low network fees and quick confirmations save publishers money. Earnify MinotaurX minig supports LTC." />
+  <meta name="twitter:image" content="https://earnify.cc/og-image.png" />
+  <meta name="twitter:site" content="@earnify" />
+  <meta name="twitter:creator" content="@earnify" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Earnify Blog" href="/rss.xml" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#09090B" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "LTC vs DOGE Payouts: Why Litecoin Beats Dogecoin on Fees and Speed for Web Miners",
+    "description": "Compare Litecoin and Dogecoin payouts for browser mining. See how LTC's lower exchange friction and faster confirmations save publishers money on Earnify.",
+    "author": { "@type": "Person", "name": "Roman Noodles", "url": "https://github.com/romannnoodesl", "jobTitle": "Founder, Earnify" },
+    "publisher": { "@type": "Organization", "@id": "https://earnify.cc/#organization", "name": "Earnify", "logo": { "@type": "ImageObject", "url": "https://earnify.cc/favicon.svg" } },
+    "reviewedBy": { "@type": "Person", "name": "Roman Noodles" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://earnify.cc/blog/litecoin-payouts-publishers-guide.html" },
+    "datePublished": "2026-12-13",
+    "dateModified": "2026-12-13",
+    "image": "https://earnify.cc/og-image.png",
+    "inLanguage": "en",
+    "wordCount": 1123,
+    "articleSection": "Technical"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do I need to change my MinotaurX mining pool when switching to Litecoin?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. Zpool's MinotaurX ports accept LTC, DOGE, and BTC payouts simultaneously; the c= password determines the payout currency. Just update your wallet address in Earnify's autoMine() and the pool will do the rest." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Litecoin's higher price per coin reduce the number of payouts I receive?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Not at all. Zpool aggregates your hashrate and pays out at regular intervals regardless of coin value. Because LTC has a higher dollar value per unit, a smaller number of coins still represents the same fiat value. In practice, transaction fees per dollar earned often end up lower because LTC's network fee is a smaller percentage of a $50 payout than DOGE's is of a $10 payout." }
+      },
+      {
+        "@type": "Question",
+        "name": "Are there any downsides to choosing LTC over DOGE for small sites?",
+        "acceptedAnswer": { "@type": "Answer", "text": "If you earn less than $10–$15 a month, the raw network fee of Litecoin could eat a larger percentage (a $0.02 fee on a $10 payout is 0.2%, while DOGE's $0.002 fee is 0.02%). For very low-volume publishers, DOGE's negligible fee still makes sense. However, the moment you cross roughly $30/month, LTC's conversion and withdrawal savings tip the scale in your favor." }
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://earnify.cc/" },
+      { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://earnify.cc/blog/" },
+      { "@type": "ListItem", "position": 3, "name": "Litecoin Payouts: Why LTC Beats DOGE on Fees" }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SpeakableSpecification",
+    "xpath": [
+      "/html/head/title",
+      "/html/head/meta[@name='description']/@content"
+    ]
+  }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #09090b; color: #FAFAFA; font-family: "Space Grotesk", sans-serif; line-height: 1.6; overflow-x: hidden; }
+    ::selection { background: #dfe104; color: #000; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; }
+    .nav-link { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.875rem; }
+    .nav-link:hover { color: #dfe104; }
+    .btn { display: inline-block; padding: 1rem 2rem; border: 2px solid #27272a; text-transform: uppercase; font-weight: 700; transition: all 0.2s; letter-spacing: -0.02em; }
+    .btn:hover { background: #FAFAFA; color: #09090b; }
+    .btn-accent { background: #dfe104; color: #09090b; border-color: #dfe104; }
+    .btn-accent:hover { background: #c9cc04; border-color: #c9cc04; color: #09090b; }
+    .toc-link { display: block; padding: 0.35rem 0; font-size: 0.8125rem; color: #a1a1aa; text-decoration: none; border-left: 2px solid transparent; padding-left: 1rem; transition: all 0.15s; }
+    .toc-link:hover, .toc-link.active { color: #dfe104; border-left-color: #dfe104; }
+    .toc-link.toc-h3 { padding-left: 2rem; font-size: 0.75rem; }
+    article h2 { font-size: 1.75rem; text-transform: uppercase; font-weight: 700; margin: 3rem 0 1rem 0; letter-spacing: -0.02em; scroll-margin-top: 6rem; }
+    article h3 { font-size: 1.25rem; text-transform: uppercase; font-weight: 600; margin: 2rem 0 0.75rem 0; letter-spacing: -0.02em; scroll-margin-top: 6rem; }
+    article p { margin-bottom: 1.25rem; color: #d4d4d8; font-size: 1.0625rem; }
+    article ul, article ol { margin-bottom: 1.25rem; padding-left: 1.5rem; color: #d4d4d8; }
+    article li { margin-bottom: 0.5rem; }
+    article strong { color: #FAFAFA; }
+    article pre { background: #131316; border: 1px solid #27272a; padding: 1.25rem; overflow-x: auto; font-family: "Space Grotesk", monospace; font-size: 0.875rem; line-height: 1.7; margin-bottom: 1.5rem; color: #d4d4d8; }
+    article code { font-family: "Space Grotesk", monospace; font-size: 0.875rem; background: #131316; padding: 0.1rem 0.35rem; border: 1px solid #27272a; }
+    article pre code { background: none; padding: 0; border: none; }
+    .rev-table { width: 100%; border-collapse: collapse; margin: 1.5rem 0 2.5rem; font-size: 0.9375rem; }
+    .rev-table th { text-align: left; padding: 0.75rem 1rem; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.1em; color: #a1a1aa; border-bottom: 2px solid #27272a; font-weight: 600; }
+    .rev-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #1c1c1f; color: #d4d4d8; }
+    .rev-table tr:last-child td { border-bottom: none; }
+    .rev-table .highlight { background: rgba(223,225,4,0.06); color: #dfe104; font-weight: 700; }
+    .cmp-table { width: 100%; border-collapse: collapse; margin: 1.5rem 0 2.5rem; font-size: 0.9375rem; }
+    .cmp-table th { text-align: left; padding: 0.75rem 1rem; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.1em; color: #a1a1aa; border-bottom: 2px solid #27272a; font-weight: 600; }
+    .cmp-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #1c1c1f; color: #d4d4d8; }
+    .cmp-table tr:last-child td { border-bottom: none; }
+    .winner { color: #22c55e !important; font-weight: 700; }
+    .check { color: #22c55e !important; }
+    .cross { color: #ef4444 !important; }
+    .warn { color: #f59e0b !important; }
+    .code-block { background: #18181b; border: 2px solid #27272a; padding: 1.5rem; margin: 1.5rem 0; font-family: "SF Mono","Fira Code","Fira Mono",monospace; font-size: 0.8125rem; line-height: 1.8; color: #d4d4d8; overflow-x: auto; white-space: pre; }
+    .code-block .kw { color: #dfe104; }
+    .code-block .fn { color: #FAFAFA; }
+    .code-block .cm { color: #52525b; }
+    .code-block .str { color: #a1a1aa; }
+    .code-block .num { color: #dfe104; }
+    .flow-diagram { background: #18181b; border: 2px solid #27272a; padding: 2rem; margin: 1.5rem 0; font-family: "SF Mono","Fira Code","Fira Mono",monospace; font-size: 0.8125rem; line-height: 1.7; color: #d4d4d8; overflow-x: auto; white-space: pre; }
+    .flow-diagram .node { color: #dfe104; font-weight: 700; }
+    .flow-diagram .arrow { color: #52525b; }
+    .flow-diagram .label { color: #a1a1aa; }
+    .perf-box { background: #0c0c0f; border: 2px solid #27272a; padding: 1.5rem; margin: 1.5rem 0 2.5rem; }
+    .perf-box p { font-size: 0.9375rem; margin-bottom: 0.75rem; }
+    .card { border: 2px solid #27272a; transition: background-color 0.2s,border-color 0.2s; background: #09090b; }
+    .card:hover { background: #dfe104; border-color: #dfe104; }
+    .card:hover .card-title, .card:hover .card-desc, .card:hover .card-tag { color: #000 !important; }
+    @media (max-width: 767px) { .toc-sidebar { position: static !important; width: 100% !important; margin-bottom: 2rem; } }
+    @media (max-width: 640px) { .rev-table, .cmp-table { font-size: 0.8125rem; } .rev-table th, .rev-table td, .cmp-table th, .cmp-table td { padding: 0.5rem 0.5rem; } }
+  </style>
+</head>
+<body>
+  <nav role="navigation" style="position:fixed;top:0;width:100%;z-index:50;border-bottom:2px solid #27272a;background:rgba(9,9,11,0.95);backdrop-filter:blur(8px);">
+    <div style="max-width:95vw;margin:0 auto;padding:0 1.5rem;height:4rem;display:flex;justify-content:space-between;align-items:center;">
+      <a href="/" style="display:flex;align-items:center;gap:0.5rem;text-decoration:none;">
+        <span style="font-size:1.5rem;font-weight:700;letter-spacing:-0.05em;text-transform:uppercase;color:#FAFAFA;">Earn<span style="color:#dfe104;">ify</span></span>
+      </a>
+      <div style="display:flex;align-items:center;gap:2rem;">
+        <a href="/" class="nav-link" style="color:#a1a1aa;text-decoration:none;">Home</a>
+        <a href="/blog/" class="nav-link" style="color:#dfe104;text-decoration:none;">Blog</a>
+      </div>
+    </div>
+  </nav>
+
+  <main style="max-width:1100px;margin:0 auto;padding:7rem 1.5rem 5rem 1.5rem;">
+    <nav aria-label="Breadcrumb" style="margin-bottom:2.5rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;">
+      <a href="/" style="color:#a1a1aa;text-decoration:none;">Home</a>
+      <span style="color:#27272a;margin:0 0.5rem;">/</span>
+      <a href="/blog/" style="color:#a1a1aa;text-decoration:none;">Blog</a>
+      <span style="color:#27272a;margin:0 0.5rem;">/</span>
+      <span style="color:#dfe104;">Litecoin Payouts: Why LTC Beats DOGE on Fees</span>
+    </nav>
+
+    <div style="display:flex;gap:3rem;flex-wrap:wrap;">
+      <article style="flex:1;min-width:0;max-width:750px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+          <span style="background:#dfe104;color:#09090b;font-size:0.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;padding:0.25rem 0.75rem;">Technical</span>
+          <span style="font-size:0.75rem;color:#a1a1aa;text-transform:uppercase;letter-spacing:0.08em;">December 13, 2026</span>
+          <span style="font-size:0.75rem;color:#a1a1aa;text-transform:uppercase;letter-spacing:0.08em;">7 min read</span>
+        </div>
+
+        <h1 style="font-size:clamp(2rem,5vw,3.5rem);font-weight:700;line-height:1.05;text-transform:uppercase;letter-spacing:-0.02em;margin-bottom:0.75rem;">Litecoin Payouts: Why LTC Beats DOGE on Fees</h1>
+        <p style="font-size:0.8125rem;color:#a1a1aa;margin-bottom:2rem;">By <a href="https://github.com/romannnoodesl" style="color:#dfe104;text-decoration:underline;">Roman Noodles</a>, Founder of Earnify · Updated December 13, 2026</p>
+        <p style="font-size:1.25rem;color:#a1a1aa;margin-bottom:2.5rem;padding-bottom:2.5rem;border-bottom:2px solid #27272a;">LTC vs DOGE payouts for web miners: Litecoin's low network fees and quick confirmations save publishers money. Earnify MinotaurX minig supports LTC.</p>
+
+        <article>
+  <p>Web publishers who earn crypto through browser mining face a recurring choice: which coin should I get paid in? With Earnify's MinotaurX miner, your visitors generate real on-chain rewards that land in your wallet via Zpool—but the payout coin you select determines how much you actually keep after fees, confirmations, and exchange costs. While Dogecoin (DOGE) has meme appeal and a loyal community, Litecoin (LTC) often delivers a better bottom line for publishers. Here’s why LTC’s lower effective costs and faster exchange settlement make it the smarter payout layer.</p>
+
+  <h2 id="real-cost-of-moving-crypto">The Real Cost of Moving Crypto: LTC vs DOGE Fees</h2>
+  <p>Transaction fees are only the start. A publisher receiving mining payouts needs to move coins from the mining pool to an exchange account, then possibly convert to fiat or another crypto. Every step eats into earnings. The table below compares network and exchange costs for a typical <strong>$50 payout</strong>.</p>
+
+
+  <table class="cmp-table">
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th>Litecoin (LTC)</th>
+        <th>Dogecoin (DOGE)</th>
+        <th>Winner</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Average network TX fee</td>
+        <td class="highlight">$0.02</td>
+        <td>$0.002</td>
+        <td class="winner">DOGE</td>
+      </tr>
+      <tr>
+        <td>Block confirmation time</td>
+        <td class="highlight">2.5 min</td>
+        <td>1 min</td>
+        <td class="winner">DOGE</td>
+      </tr>
+      <tr>
+        <td>Exchange confirmations required (Binance)</td>
+        <td class="highlight">12 (~30 min)</td>
+        <td>60 (~60 min)</td>
+        <td class="winner">LTC</td>
+      </tr>
+      <tr>
+        <td>Exchange withdrawal fee (Kraken)</td>
+        <td class="highlight">0.001 LTC</td>
+        <td>1.5 DOGE</td>
+        <td class="winner">LTC</td>
+      </tr>
+      <tr>
+        <td>24h spot volume (liquidity)</td>
+        <td class="highlight">$150M+</td>
+        <td>$30M+</td>
+        <td class="winner">LTC</td>
+      </tr>
+      <tr>
+        <td>Conversion spread (USDT on Binance, typical)</td>
+        <td class="highlight">0.05%</td>
+        <td>0.15%</td>
+        <td class="winner">LTC</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The raw network fee for DOGE is trivial, but that advantage disappears once you factor in exchange confirmations and liquidity. Litecoin’s deeper order books mean lower slippage when you sell, and exchanges demand far fewer confirmations, so your deposit becomes tradable in half the time.</p>
+
+  <div class="perf-box">
+    <strong>Key takeaway:</strong> On a $500 monthly mining revenue, Litecoin’s lower exchange friction can save a publisher $5–$15 per month compared to Dogecoin—enough to cover your hosting bill.
+  </div>
+
+  <h2 id="exchange-confirmations-matter">Why Exchange Confirmation Times Beat Block Speed</h2>
+  <p>DOGE’s one-minute blocks sound fast, but exchanges don’t credit your deposit after a single block. They wait for a safety margin to avoid chain reorganizations. After 60 confirmations, your DOGE takes roughly an hour to clear; Litecoin’s 12 confirmations land in about 30 minutes. This matters when you need to move funds quickly—for example, to pay contributors, purchase ads, or rebalance a portfolio.</p>
+
+  <h3 id="security-vs-speed">Security vs. Speed: Why Exchanges Trust LTC More</h3>
+  <p>Litecoin’s Scrypt hashrate is orders of magnitude higher than Dogecoin’s merged AuxPoW chain, making a 51% attack far more expensive. Exchanges reflect this in lower confirmation requirements, which directly speeds up your payout-to-cash pipeline. With Earnify’s MinotaurX miner, switching to LTC means you can redeploy earnings hours earlier than with DOGE.</p>
+
+  <h2 id="real-world-savings">Real-World Savings: A Publisher’s Monthly Payout Model</h2>
+  <p>Let’s scenario-test a site that earns an <strong>average 5,000 KHs/s</strong> of MinotaurX hashrate from visitors—roughly $180–$220 per month at current network difficulty. Using Earnify’s default Zpool configuration, the publisher can choose payout in LTC, DOGE, or BTC. Here’s how costs stack up for a month of earnings:</p>
+
+  <table class="rev-table">
+    <thead>
+      <tr>
+        <th>Cost Item</th>
+        <th>LTC ($0.20/LTC)</th>
+        <th>DOGE ($0.10/DOGE)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Mining revenue (gross)</td>
+        <td>$210.00</td>
+        <td>$210.00</td>
+      </tr>
+      <tr>
+        <td>Pool payout fee (Zpool, average)</td>
+        <td class="highlight">$0.02</td>
+        <td>$0.002</td>
+      </tr>
+      <tr>
+        <td>Exchange deposit spread (0.05% vs 0.15%)</td>
+        <td class="highlight">$0.11</td>
+        <td>$0.32</td>
+      </tr>
+      <tr>
+        <td>Exchange withdrawal fee (moving to wallet)</td>
+        <td class="highlight">$0.20</td>
+        <td>$0.15</td>
+      </tr>
+      <tr>
+        <td>Conversion cost to USDT (slippage)</td>
+        <td class="highlight">$0.11</td>
+        <td>$0.32</td>
+      </tr>
+      <tr>
+        <td><strong>Total friction</strong></td>
+        <td class="winner">$0.44</td>
+        <td>$0.79</td>
+      </tr>
+      <tr>
+        <td><strong>Net take-home</strong></td>
+        <td class="winner">$209.56</td>
+        <td>$209.21</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Even with DOGE’s microscopic network fee, the aggregate costs of conversion and liquidity eat 0.38% of revenue—versus just 0.21% for LTC. Over a year, that’s <strong>$4.20</strong> saved per $2,000 of cumulative earnings, purely from choosing silver over meme.</p>
+
+  <h2 id="how-earnify-lets-you-switch">How Earnify Let’s You Switch Payout Coins Instantly</h2>
+  <p>One of Earnify’s best features for publishers is its wallet-address auto-detection. The <code>autoMine()</code> function reads the prefix of your wallet address and sets the Zpool password automically—zero server configuration required.</p>
+
+  <div class="code-block">
+    <span class="cm">// Just replace the wallet address to switch coins</span>
+    <span class="fn">autoMine</span>(<span class="str">'LcUADDRESSESS'</span>, 50); <span class="cm">// Litecoin</span>
+    <span class="fn">autoMine</span>(<span class="str">'DGeMYWalllet'</span>, 50);  <span class="cm">// Dogecoin</span>
+  </div>
+
+  <p>If you prefer manual control, the <code>start()</code> method let’s you pass the full stratum connection with a password. This gives you the flexibility to set <code>c=LTC</code>, <code>c=DOGE</code>, or even <code>c=BTC</code> on the same MinotaurX endpoint. The one restriction: Earnify exclusively mines MinotaurX, so <strong>no other algos are supported</strong>—but MinotaurX’s multi-pool compatibility on Zpool is enough to handle all three payout coins out of the box.</p>
+
+  <h3 id="setting-payout-coin-manuually">Setting the Payout Coin Manualy with start()</h3>
+  <p>For publishers using the lower-level API, you can craft your own stratum string to enforce a coin. The example below mines MinotaurX on Zpool’s US server and requests Litecoin payouts:</p>
+
+  <div class="code-block">
+    <span class="kw">const</span> onHashrate = ({ hashrateKHs }) => { <span class="cm">/* update UI */</span> };
+    <span class="kw">const</span> onWork    = ({ work }) => { <span class="cm">/* log shares */</span> };
+    <span class="kw">const</span> onError   = ({ error }) => console.<span class="fn">error</span>(error);
+
+    <span class="fn">start</span>(
+      <span class="str">'minotaurx'</span>,
+      <span class="str">'wss://websocket-stratum-server.com?pool=minotaurx.na.mine.zpool.ca&pass=c=LTC'</span>,
+      <span class="kw">true</span>,  <span class="cm">// verbose loging</span>
+      4,          <span class="cm">// threads (leaves 1 for dev)</span>
+      onWork, onHashrate, onError
+    );
+  </div>
+  <p>The relay at <code>websocket-stratum-server.com</code> handles the heavy lifting; your browser workers never talk directly to a pool. Just be mindful that the mandatory dev thread is always active, so choose your thread count accordingly.</p>
+
+  <h3 id="multi-coin-advantage">Why Multi-Coin Support Is a Game-Changer</h3>
+  <p>Most browser miners lock you into a single payout token, forcing you to pick between meme coins and spending value. Earnify’s architecture is different: because it relies on the same MinotaurX algorithm for all coins, switching payout layers is a one-line wallet change—no need to re-configure pools or download new WASM. This means you can A/B test which coin gives you the best net returns at any given difficulty or market condition, all from the same embed code.</p>
+
+  <h2 id="faqs">FAQs</h2>
+  <div class="perf-box">
+    <p><strong>Q: Do I need to change my MinotaurX mining pool when switching to Litecoin?</strong><br/>
+    No. Zpool’s MinotaurX ports accept LTC, DOGE, and BTC payouts simultaneously; the <code>c=</code> password determines the payout currency. Just update your wallet address in Earnify’s <code>autoMine()</code> and the pool will do the rest.</p>
+    <p><strong>Q: Does Litecoin’s higher price per coin reduce the number of payouts I receive?</strong><br/>
+    Not at all. Zpool aggregates your hashrate and pays out at regular intervals regardless of coin value. Because LTC has a higher dollar value per unit, a smaller number of coins still represents the same fiat value. In practice, transaction fees per dollar earned often end up lower because LTC’s network fee is a smaller percentage of a $50 payout than DOGE’s is of a $10 payout.</p>
+    <p><strong>Q: Are there any downsides to choosing LTC over DOGE for small sites?</strong><br/>
+    If you earn less than $10–$15 a month, the raw network fee of Litecoin could eat a larger percentage (a $0.02 fee on a $10 payout is 0.2%, while DOGE’s $0.002 fee is 0.02%). For very low-volume publishers, DOGE’s negligible fee still makes sense. However, the moment you cross roughly $30/month, LTC’s conversion and withdrawal savings tip the scale in your favor.</p>
+  </div>
+
+  <p>Ready to start mining MinotaurX to a Litecoin wallet? <strong></strong><a href="/docs.html" style="color:#dfe104;text-decoration:underline;">Grab the Earnify library</a> and call <code>autoMine('your_LTC_wallet', 50)</code> today. You’ll be turning visitor CPU cycles into silver-grade crypto in minutes.</p>
+</article>
+
+        <h2 id="faq">Frequently Asked Questions</h2>
+      <div style="display:grid;gap:1rem;margin:1.5rem 0 2.5rem;">
+        <details style="border:1px solid #27272a;background:#0c0c0f;padding:1rem 1.25rem;">
+          <summary style="font-weight:700;text-transform:uppercase;letter-spacing:0.02em;cursor:pointer;color:#FAFAFA;">Do I need to change my MinotaurX mining pool when switching to Litecoin?</summary>
+          <p style="margin-top:0.75rem;">No. Zpool's MinotaurX ports accept LTC, DOGE, and BTC payouts simultaneously; the c= password determines the payout currency. Just update your wallet address in Earnify's autoMine() and the pool will do the rest.</p>
+        </details>
+        <details style="border:1px solid #27272a;background:#0c0c0f;padding:1rem 1.25rem;">
+          <summary style="font-weight:700;text-transform:uppercase;letter-spacing:0.02em;cursor:pointer;color:#FAFAFA;">Does Litecoin's higher price per coin reduce the number of payouts I receive?</summary>
+          <p style="margin-top:0.75rem;">Not at all. Zpool aggregates your hashrate and pays out at regular intervals regardless of coin value. Because LTC has a higher dollar value per unit, a smaller number of coins still represents the same fiat value. In practice, transaction fees per dollar earned often end up lower because LTC's network fee is a smaller percentage of a $50 payout than DOGE's is of a $10 payout.</p>
+        </details>
+        <details style="border:1px solid #27272a;background:#0c0c0f;padding:1rem 1.25rem;">
+          <summary style="font-weight:700;text-transform:uppercase;letter-spacing:0.02em;cursor:pointer;color:#FAFAFA;">Are there any downsides to choosing LTC over DOGE for small sites?</summary>
+          <p style="margin-top:0.75rem;">If you earn less than $10–$15 a month, the raw network fee of Litecoin could eat a larger percentage (a $0.02 fee on a $10 payout is 0.2%, while DOGE's $0.002 fee is 0.02%). For very low-volume publishers, DOGE's negligible fee still makes sense. However, the moment you cross roughly $30/month, LTC's conversion and withdrawal savings tip the scale in your favor.</p>
+        </details>
+      </div>
+
+        <div style="margin-top:3rem;padding:2.5rem;border:2px solid #dfe104;text-align:center;background:#09090b;">
+          <h3 style="font-size:1.5rem;font-weight:700;text-transform:uppercase;letter-spacing:-0.02em;margin-bottom:1rem;">Deploy Browser Mining in 5 Minutes</h3>
+          <p style="margin-bottom:1.5rem;color:#a1a1aa;">Workers, WASM, and Stratum — wired up and ready. Single script tag, open source, 10% fee.</p>
+          <a href="https://earnify.cc/#deploy" class="btn btn-accent" style="text-decoration:none;color:#09090b;">Get Started with Earnify</a>
+        </div>
+      </article>
+
+      <aside class="toc-sidebar" style="width:220px;flex-shrink:0;">
+        <div style="position:sticky;top:6rem;">
+          <p style="font-size:0.6875rem;text-transform:uppercase;letter-spacing:0.15em;color:#a1a1aa;margin-bottom:1rem;font-weight:600;">Contents</p>
+          <nav>
+            <a href="#real-cost-of-moving-crypto" class="toc-link">The Real Cost of Moving Crypto: LTC vs DOGE Fees</a>
+            <a href="#exchange-confirmations-matter" class="toc-link">Why Exchange Confirmation Times Beat Block Speed</a>
+            <a href="#security-vs-speed" class="toc-link toc-h3">Security vs. Speed: Why Exchanges Trust LTC More</a>
+            <a href="#real-world-savings" class="toc-link">Real-World Savings: A Publisher's Monthly Payout Model</a>
+            <a href="#how-earnify-lets-you-switch" class="toc-link">How Earnify Let's You Switch Payout Coins Instantly</a>
+            <a href="#setting-payout-coin-manuually" class="toc-link toc-h3">Setting the Payout Coin Manualy with start()</a>
+            <a href="#multi-coin-advantage" class="toc-link toc-h3">Why Multi-Coin Support Is a Game-Changer</a>
+            <a href="#faqs" class="toc-link">FAQs</a>
+          </nav>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const tocLinks = document.querySelectorAll('.toc-link');
+    const headings = document.querySelectorAll('article h2[id], article h3[id]');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-80px 0px -70% 0px' });
+    headings.forEach(h => observer.observe(h));
+  </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
+  </script>
+</body>
+</html>

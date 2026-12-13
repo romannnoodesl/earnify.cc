@@ -369,7 +369,7 @@
       "slug": "litecoin-payouts-publishers-guide",
       "category": "Technical",
       "description": "A publisher-focused LTC payout guide — address formats, confirmation times, fee comparison vs DOGE, and zpool password setup.",
-      "used": false
+      "used": true
     },
     {
       "title": "Ravencoin Payouts Explained: Wallets, Exchanges, and Minimum Thresholds",
@@ -421,5 +421,5 @@
       "used": false
     }
   ],
-  "nextTopicIndex": 52
+  "nextTopicIndex": 53
 }
