@@ -376,7 +376,7 @@
       "slug": "ravencoin-payouts-publishers-guide",
       "category": "Technical",
       "description": "What publishers need to receive RVN from auto-exchange pools — wallet setup, liquidity, and when RVN makes sense over DOGE.",
-      "used": false
+      "used": true
     },
     {
       "title": "Mining During Video and Streaming Sessions: Long-Watch Yield Math",
@@ -421,5 +421,5 @@
       "used": false
     }
   ],
-  "nextTopicIndex": 53
+  "nextTopicIndex": 54
 }
