@@ -383,7 +383,7 @@
       "slug": "video-streaming-session-mining-yield",
       "category": "Revenue Strategy",
       "description": "Long watch sessions mean sustained CPU headroom — estimating mining yield from video, livestream, and podcast audiences.",
-      "used": false
+      "used": true
     },
     {
       "title": "School and Library Networks: Ethical Mining Policies for Shared Devices",
@@ -421,5 +421,5 @@
       "used": false
     }
   ],
-  "nextTopicIndex": 54
+  "nextTopicIndex": 55
 }

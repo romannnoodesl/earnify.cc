@@ -7,7 +7,7 @@
     <link>https://earnify.cc/blog/</link>
     <description>Insights, guides, and technical deep-dives on website monetization, browser-based mining, privacy compliance, and ad-free revenue strategies for publishers.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 16 Dec 2026 10:55:55 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 03:45:01 GMT</lastBuildDate>
     <atom:link href="https://earnify.cc/rss.xml" rel="self" type="application/rss+xml"/>
     <image>
       <url>https://earnify.cc/favicon-96x96.png</url>
@@ -15,7 +15,14 @@
       <link>https://earnify.cc/blog/</link>
     </image>
     
-                                                                                                                                                                                        <item>
+                                                                                                                                                                                            <item>
+      <title>Long-Watch Yield Math: Mining During Video Streaming</title>
+      <link>https://earnify.cc/blog/video-streaming-session-mining-yield.html</link>
+      <guid isPermaLink="true">https://earnify.cc/blog/video-streaming-session-mining-yield.html</guid>
+      <pubDate>Sat, 19 Dec 2026 03:45:01 GMT</pubDate>
+      <description><![CDATA[Learn how browser mining during long video sessions multiplies publisher yield. Earnify's MinotaurX math, core-count dev fee, and consent-first setup.]]></description>
+    </item>
+<item>
       <title>Ravencoin Payouts: Wallets, Exchanges &amp; Thresholds</title>
       <link>https://earnify.cc/blog/ravencoin-payouts-publishers-guide.html</link>
       <guid isPermaLink="true">https://earnify.cc/blog/ravencoin-payouts-publishers-guide.html</guid>
